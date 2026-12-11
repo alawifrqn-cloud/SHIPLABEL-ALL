@@ -110,6 +110,13 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
   <div class="step"><div class="num">3</div><div>
     <h2>Daftar harga</h2>
     <p class="hint" id="pinfo"></p>
+    <div class="xl" style="margin-top:6px">
+      <b>Pricelist resmi (GENERAL)</b>
+      <p class="hint" id="plinfo"></p>
+      <div class="row" style="margin-top:4px"><label class="filebtn"><input type="file" id="plfile" accept=".xlsx,.xls"><span>Update pricelist</span></label>
+      <label style="font-size:13px;font-weight:700">Asuransi pakai <select id="pmode" style="width:auto;padding:6px"><option value="srp">harga SRP</option><option value="dealer">harga Dealer</option></select></label></div>
+      <p class="hint">Di Google Sheet GENERAL: File → Download → Microsoft Excel (.xlsx), lalu pilih file itu di tombol <b>Update pricelist</b>. Semua sheet merek dibaca sekaligus.</p>
+    </div>
     <details><summary>Ubah / tempel daftar harga</summary>
       <p class="hint">Bisa copy dari Excel (kolom: <b>Kode</b>, <b>Nama barang</b>, <b>Harga</b>) atau dari alat versi lama, lalu tempel di sini.</p>
       <textarea id="price" rows="7"></textarea>
@@ -165,7 +172,7 @@ const DEF_PENGIRIM='PT. DENKA PRATAMA INDONESIA\nTelp : (021) 6250277/0878617682
 let pengirim=ls.get('lrd_pengirim',DEF_PENGIRIM);
 let prices=ls.get('lrd_prices',[]);
 let people=ls.get('lrd_people',[]);
-let opt=Object.assign({size:'148x210',per:'3',font:'1',showBrg:false,onlyNew:false,cw:'',ch:''},ls.get('lrd_opt2',{}));
+let opt=Object.assign({pmode:'srp',size:'148x210',per:'3',font:'1',showBrg:false,onlyNew:false,cw:'',ch:''},ls.get('lrd_opt2',{}));
 const SAMPLE_WA='[14.10, 08/12/2026] Hilya Denka: Nama : Billy Ierawan\nAlamat Pengiriman :  Jl. Babatan Pantai Barat I,\nPerumahan Astoria Park, No. A15\nKelurahan Kalijudan, Kecamatan Mulyorejo\n60114\nSurabaya\nNo Telpon : 081270900200\n[14.15, 08/12/2026] Hilya Denka: Nama : Roy Ricardo\nAlamat Pengiriman  :  Jln. Dwijaya Raya no. 22 G . Kebayoran Baru - Jakarta Selatan 12140\nNo Telpon :  +62 821-2046-5613 (nita)';
 
 function parsePrices(txt){
@@ -181,19 +188,61 @@ function parsePrices(txt){
   return out;
 }
 function priceInfo(){
-  buildCat();
-  $('#pinfo').innerHTML=`<b>${cat.length.toLocaleString('id-ID')}</b> produk di database, <b>${prices.length}</b> sudah ada harganya. `+(prices.length?`Harga baru bisa langsung disimpan dari langkah 2.`:'Tiap ketemu barang yang belum ada harganya di langkah 2, cari harganya lalu klik <b>Simpan harga</b>.');
+  buildCat();plInfo();
+  $('#pinfo').innerHTML=`<b>${cat.length.toLocaleString('id-ID')}</b> produk di database, <b>${cat.filter(x=>x.harga).length.toLocaleString('id-ID')}</b> sudah ada harganya (${prices.length} isian manual). `+(prices.length?`Harga baru bisa langsung disimpan dari langkah 2.`:'Tiap ketemu barang yang belum ada harganya di langkah 2, cari harganya lalu klik <b>Simpan harga</b>.');
   $('#price').value=prices.map(p=>[p.kode,p.nama,p.harga].filter(x=>x!=='').join('\t')).join('\n');
 }
 const BUILTIN=Array.isArray(window.BUILTIN)?window.BUILTIN:[];
-let cat=[];
+let cat=[],idx=new Map();
+let pl=ls.get('lrd_pl',null)||window.PRICELIST||null;
 function buildCat(){
-  const seen=new Set(prices.map(p=>p.nama.toLowerCase()));
-  cat=prices.concat(BUILTIN.filter(n=>!seen.has(n.toLowerCase())).map(n=>({kode:'',nama:n,harga:0})));
+  const mode=(typeof opt!=='undefined'&&opt.pmode)||'srp';
+  idx=new Map();cat=[];
+  const add=(e,keys)=>{let used=false;for(const k of keys){const kk=String(k||'').trim().toLowerCase();if(kk&&!idx.has(kk)){idx.set(kk,e);used=true}}if(used)cat.push(e)};
+  for(const p of prices)add(p,[p.nama,p.kode,p.kode&&p.kode+' — '+p.nama]);
+  if(pl&&pl.items)for(const x of pl.items){const e={kode:'',nama:x.n,harga:(mode==='dealer'?x.d:x.s)||x.s||x.d||0,pl:1};add(e,[x.n,...(x.a||[]),...(x.k||[])])}
+  for(const n of BUILTIN)add({kode:'',nama:n,harga:0},[n]);
 }
 function findPrice(q){
   q=String(q||'').trim().toLowerCase();if(!q)return null;
-  return cat.find(p=>p.kode&&p.kode.toLowerCase()===q)||cat.find(p=>p.kode&&(p.kode+' — '+p.nama).toLowerCase()===q)||cat.find(p=>p.nama.toLowerCase()===q)||null;
+  return idx.get(q)||idx.get(q.replace(/^.* — /,''))||null;
+}
+function cell(v){return String(v??'').replace(/\s+/g,' ').trim()}
+function parsePricelist(sheets){
+  const items=[];let nsheet=0;
+  for(const {name,rows} of sheets){
+    let C=null,got=0;
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i].map(cell);
+      if(r.some(c=>/item\s*code/i.test(c))&&r.some(c=>/nama\s*product/i.test(c))){
+        const s1=(rows[i+1]||[]).map(cell);let s2=(rows[i+2]||[]).map(cell);if(s2.some(c=>/^\d[\d.,]{3,}$/.test(c)))s2=[];const W=Math.max(r.length,s1.length,s2.length);
+        const lab=c=>[s1[c],s2[c]].filter(Boolean).join(' ').toUpperCase();
+        C={code:[],name:-1,newn:-1,oldn:-1,d:-1,s:-1};
+        for(let c=0;c<W;c++){const h=(r[c]||'').toUpperCase(),l=lab(c);
+          if(/ITEM\s*CODE/.test(h)||/SKU/.test(l))C.code.push(c);
+          if(/NAMA\s*PRODUCT/.test(h)&&C.name<0)C.name=c;
+          if(/NEW NAME/.test(l))C.newn=c;if(/OLD NAME/.test(l))C.oldn=c;
+          if(C.d<0&&/^DEALER$/.test(l))C.d=c;
+          if(C.s<0&&/^SRP$/.test(l))C.s=c;}
+        if(C.s<0)for(let c=0;c<W;c++){const l=lab(c);if(/SRP/.test(l)&&!/PROMO|SHOPEE|TIKTOK|MARKET/.test(l)){C.s=c;break}}
+        if(C.code.length===1&&/SKU/.test(lab(C.code[0]+1)))C.code.push(C.code[0]+1);
+        if(C.d<0&&C.s<0)C=null;
+        continue;
+      }
+      if(!C)continue;
+      const nn=C.newn>=0?r[C.newn]:'',on=C.oldn>=0?r[C.oldn]:'',n0=C.name>=0?r[C.name]:'';
+      const nama=nn||n0||on;if(!nama||/^(nama product|old name|new name)$/i.test(nama))continue;
+      const d=C.d>=0?num(r[C.d]):0,sp=C.s>=0?num(r[C.s]):0;if(!d&&!sp)continue;
+      const al=[n0,on,nn].filter(x=>x&&x!==nama);const ks=C.code.map(c=>r[c]).filter(x=>x&&x!=='-');
+      items.push({n:nama,a:[...new Set(al)],k:ks,d,s:sp});got++;
+    }
+    if(got)nsheet++;
+  }
+  return {items,nsheet};
+}
+function plInfo(){
+  const el=$('#plinfo');if(!el)return;
+  el.innerHTML=pl&&pl.items?`<b>${pl.items.length.toLocaleString('id-ID')}</b> produk dari pricelist${pl.date?' (diupdate '+esc(pl.date)+')':''}. Harga otomatis keisi untuk barang di pricelist.`:'Belum ada pricelist. Upload file GENERAL.xlsx biar harga keisi otomatis.';
 }
 function itemName(q){const f=findPrice(q);return f?f.nama:q}
 
@@ -359,6 +408,20 @@ function loadXLSX(){
   if(window.XLSX)return Promise.resolve();
   return xlsxP||(xlsxP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>{xlsxP=null;no()};document.head.appendChild(sc)}));
 }
+$('#pmode').value=opt.pmode;
+$('#pmode').addEventListener('change',e=>{opt.pmode=e.target.value;ls.set('lrd_opt2',opt);priceInfo();all()});
+$('#plfile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#status').textContent='Membaca pricelist…';
+  try{await loadXLSX()}catch(err){$('#status').textContent='Baca pricelist butuh internet.';return}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const res=parsePricelist(wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''})})));
+    if(!res.items.length){$('#status').textContent='Ga ketemu tabel harga (kolom ITEM CODE / NAMA PRODUCT / SRP) di file itu';return}
+    const d=new Date();pl={date:`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`,items:res.items};ls.set('lrd_pl',pl);
+    priceInfo();all();$('#status').textContent=`Pricelist diupdate: ${res.items.length} produk dari ${res.nsheet} sheet`;
+  }catch(err){$('#status').textContent='Pricelist ga bisa dibaca: '+err.message}
+});
 $('#xfile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
