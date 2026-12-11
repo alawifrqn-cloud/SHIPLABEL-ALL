@@ -437,7 +437,7 @@ $('#xfile').addEventListener('change',async e=>{
 });
 $('#baca').onclick=()=>{
   const txt=$('#wa').value;const fl=(txt.split(/\r?\n/).find(l=>l.trim())||'');
-  if(fl.includes('\t')&&/alamat/i.test(fl)){const res=parseTable(parseCSV(txt));if(!res.err){$('#wa').value='';addTable(res);return}}
+  if(fl.includes('\t')&&/alam/i.test(fl)){const res=parseTable(parseCSV(txt));if(!res.err){$('#wa').value='';addTable(res);return}}
   const r=parseWA(txt);if(!r.length){$('#status').textContent='Tidak ketemu baris "Nama :" di teks';return}people=people.concat(r);$('#wa').value='';$('#status').textContent=r.length+' penerima ditambahkan';all()};
 $('#contoh').onclick=()=>{$('#wa').value=SAMPLE_WA};
 $('#kosong').onclick=()=>{if(people.length&&!document.getElementById('kosong').dataset.sure){const b=$('#kosong');b.dataset.sure=1;b.textContent='Yakin? Klik lagi';setTimeout(()=>{delete b.dataset.sure;b.textContent='Kosongkan semua'},3000);return}people=[];$('#kosong').textContent='Kosongkan semua';delete $('#kosong').dataset.sure;all();$('#status').textContent=''};
