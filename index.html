@@ -43,6 +43,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
 .newp{border-left:3px solid var(--red);padding:5px 0 5px 10px;margin:6px 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .newp a{color:var(--ink);font-weight:700}
 .newp .row{flex-basis:100%;margin-top:2px}
+.hpv{font-weight:700}
 .miss{color:var(--red);font-weight:700}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .set label{font-size:12px;font-weight:700;display:block;margin-bottom:3px}
@@ -157,7 +158,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const num=s=>{s=String(s||'').replace(/rp/i,'').trim();if(/,\d{1,2}$/.test(s))s=s.replace(/,\d{1,2}$/,'');return Number(s.replace(/[^\d]/g,''))||0};
+const num=s=>{if(typeof s==='number')return Math.round(s);s=String(s||'').replace(/rp\.?/i,'').replace(/\s/g,'');s=s.replace(/[.,]\d{1,2}$/,'');return Number(s.replace(/[^\d]/g,''))||0};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const DEF_PENGIRIM='PT. DENKA PRATAMA INDONESIA\nTelp : (021) 6250277/087861768258';
@@ -227,11 +228,11 @@ function renderList(){
       <input list="dl" data-f="q" value="${esc(it.q)}" placeholder="Ketik kode / nama barang" aria-label="Barang">
       <input data-f="qty" type="number" min="1" value="${esc(it.qty)}" aria-label="Jumlah">
       <button class="x" data-act="deli" aria-label="Hapus barang">×</button>
-    </div>${f&&f.harga?`<div class="hint" style="margin:3px 0 0">Harga: Rp ${rp(f.harga)} / pcs</div>`:''}${it.q&&!(f&&f.harga)?`<div class="newp" data-j="${j}">
-      <span class="miss">${f?'Harga belum ada.':'Barang belum ada di database.'}</span>
+    </div>${f&&f.harga&&!it.edit?`<div class="hint" style="margin:3px 0 0" data-j="${j}">Harga: Rp ${rp(f.harga)} / pcs <button class="small" data-act="editp" style="min-height:26px;margin-left:6px">Ubah harga</button></div>`:''}${it.q&&(!(f&&f.harga)||it.edit)?`<div class="newp" data-j="${j}">
+      <span class="miss">${it.edit?'Ubah harga satuan:':f?'Harga belum ada.':'Barang belum ada di database.'}</span>
       <a href="https://www.google.com/search?q=${encodeURIComponent('harga '+it.q)}" target="_blank" rel="noopener">Cari di Google</a>
       <a href="https://www.tokopedia.com/search?st=product&q=${encodeURIComponent(it.q)}" target="_blank" rel="noopener">Cari di Tokopedia</a>
-      <div class="row"><input data-f="hp" inputmode="numeric" value="${esc(it.hp||'')}" placeholder="Harga satuan" aria-label="Harga satuan" style="width:150px;text-align:right">
+      <div class="row"><input data-f="hp" inputmode="numeric" value="${esc(it.hp||'')}" placeholder="Harga satuan" aria-label="Harga satuan" style="width:150px;text-align:right"><span class="hpv">${it.hp&&num(it.hp)?'= Rp '+rp(num(it.hp)):''}</span>
       <button class="small pri" data-act="savep">Simpan harga</button></div>
     </div>`:''}`}).join('')}
     <div class="ins"><button class="small" data-act="addi">+ barang</button>
@@ -277,7 +278,7 @@ function all(){renderList();renderPages();save()}
 $('#list').addEventListener('input',e=>{
   const c=e.target.closest('.card');if(!c)return;const p=people[+c.dataset.i];const f=e.target.dataset.f;
   if(f==='ins'){p.ins=e.target.value;renderPages();save();return}
-  const it=p.items[+e.target.closest('[data-j]').dataset.j];it[f]=e.target.value;if(f==='hp'){save();return}
+  const it=p.items[+e.target.closest('[data-j]').dataset.j];it[f]=e.target.value;if(f==='hp'){const v=num(e.target.value);const pv=e.target.parentNode.querySelector('.hpv');if(pv)pv.textContent=v?'= Rp '+rp(v)+(v>=100000000?'  ← yakin? ini di atas 100 juta':''):'';save();return}
   const insEl=c.querySelector('[data-f=ins]');if(p.ins==null||p.ins==='')insEl.value=rp(autoIns(p));
   renderPages();save();
 });
@@ -289,10 +290,11 @@ $('#list').addEventListener('click',e=>{
   if(a==='deli'){p.items.splice(+b.closest('[data-j]').dataset.j,1);if(!p.items.length)p.items.push({q:'',qty:1})}
   if(a==='reset')p.ins=null;
   if(a==='unprint')p.printed=false;
+  if(a==='editp'){const t=p.items[+b.closest('[data-j]').dataset.j];const f=findPrice(t.q);t.edit=true;t.hp=f&&f.harga?rp(f.harga):''}
   if(a==='savep'){const t=p.items[+b.closest('[data-j]').dataset.j];const h=num(t&&t.hp);
     if(!t||!h){$('#status').textContent='Isi harga satuannya dulu';return}
     const f=findPrice(t.q);const nama=f?f.nama:t.q.trim();const ix=prices.findIndex(x=>x.nama.toLowerCase()===nama.toLowerCase());
-    if(ix>=0)prices[ix].harga=h;else prices.push({kode:f?f.kode:'',nama,harga:h});
+    if(ix>=0)prices[ix].harga=h;else prices.push({kode:f?f.kode:'',nama,harga:h});t.edit=false;t.hp='';
     ls.set('lrd_prices',prices);priceInfo();
     $('#status').textContent='Harga "'+nama+'" disimpan'}
   all();
