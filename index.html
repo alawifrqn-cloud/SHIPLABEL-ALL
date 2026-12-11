@@ -70,6 +70,8 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
 .lbl .tl{font-weight:800;font-size:calc(var(--fs)*1.12);margin-top:1.2mm}
 .lbl .brg{border-top:.3mm dashed #000;padding:1.2mm 2.2mm;font-size:calc(var(--fs)*.75)}
 .cut{height:0;border-top:.3mm dashed #000;flex:none}
+.page.row{align-items:stretch}.page.row .cut{height:auto;width:0;border-top:0;border-left:.3mm dashed #000;align-self:stretch}
+.page.row .lbl{align-self:stretch;min-width:0;flex:1 1 0}
 
 @media print{
   body{background:#fff}
@@ -137,7 +139,6 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
     <div><label for="size">Ukuran kertas</label>
       <select id="size">
         <option value="148x210">A5 (148 × 210 mm)</option>
-        <option value="210x148">A5 mendatar (210 × 148 mm)</option>
         <option value="105x148">A6 (105 × 148 mm)</option>
         <option value="100x150">Thermal 100 × 150 mm</option>
         <option value="100x100">Thermal 100 × 100 mm</option>
@@ -146,6 +147,8 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:28px}
       </select>
       <div class="custom" id="customBox" style="margin-top:6px"><input id="cw" type="number" min="40" placeholder="Lebar mm"><input id="ch" type="number" min="40" placeholder="Tinggi mm"></div>
     </div>
+    <div><label for="orient">Arah kertas</label>
+      <select id="orient"><option value="p">Potret (tegak)</option><option value="l">Lanskap (mendatar)</option></select></div>
     <div><label for="per">Label per lembar</label>
       <select id="per"><option value="3">3 label</option><option value="2">2 label</option><option value="1">1 label</option></select></div>
     <div><label for="font">Ukuran huruf</label>
@@ -173,7 +176,7 @@ const DEF_PENGIRIM='PT. DENKA PRATAMA INDONESIA\nTelp : (021) 6250277/0878617682
 let pengirim=ls.get('lrd_pengirim',DEF_PENGIRIM);
 let prices=ls.get('lrd_prices',[]);
 let people=ls.get('lrd_people',[]);
-let opt=Object.assign({pmode:'srp',size:'148x210',per:'3',font:'1',showBrg:false,onlyNew:false,cw:'',ch:''},ls.get('lrd_opt2',{}));
+let opt=Object.assign({orient:'p',size:'148x210',per:'3',font:'1',showBrg:false,onlyNew:false,cw:'',ch:''},ls.get('lrd_opt2',{}));
 const SAMPLE_WA='[14.10, 08/12/2026] Hilya Denka: Nama : Billy Ierawan\nAlamat Pengiriman :  Jl. Babatan Pantai Barat I,\nPerumahan Astoria Park, No. A15\nKelurahan Kalijudan, Kecamatan Mulyorejo\n60114\nSurabaya\nNo Telpon : 081270900200\n[14.15, 08/12/2026] Hilya Denka: Nama : Roy Ricardo\nAlamat Pengiriman  :  Jln. Dwijaya Raya no. 22 G . Kebayoran Baru - Jakarta Selatan 12140\nNo Telpon :  +62 821-2046-5613 (nita)';
 
 function parsePrices(txt){
@@ -292,8 +295,9 @@ function renderList(){
 }
 
 function paper(){
-  if(opt.size==='custom'){const w=+opt.cw||100,h=+opt.ch||150;return [w,h]}
-  return opt.size.split('x').map(Number);
+  let [w,h]=opt.size==='custom'?[+opt.cw||100,+opt.ch||150]:opt.size.split('x').map(Number);
+  if(opt.size==='custom'&&w>h&&opt.orient!=='l')return [w,h];
+  const a=Math.min(w,h),b=Math.max(w,h);return opt.orient==='l'?[b,a]:[a,b];
 }
 function labelHTML(p){
   const brg=opt.showBrg?p.items.filter(it=>it.q).map(it=>esc(itemName(it.q))+(Number(it.qty)>1?' ×'+esc(it.qty):'')).join(', '):'';
@@ -311,13 +315,14 @@ function renderPages(){
   $('#pagesize').textContent=`@page{size:${W}mm ${H}mm;margin:0}`;
   const per=+opt.per;const list=toPrint();const el=$('#pages');
   if(!list.length){el.innerHTML=`<p class="empty">${people.length?'Semua label sudah dicetak. Matikan "Print yang belum dicetak saja" untuk cetak ulang.':'Label muncul di sini.'}</p>`;return}
-  const base=Math.min(W,per===1?H:H/per*1.3);
+  const row=W>H&&per>1;const lw=row?W/per:W,lh=row?H:H/per;
+  const base=per===1?Math.min(W,H):Math.min(lw,lh*1.3);
   const fs=(Math.max(2.6,Math.min(7,base*0.045))*(+opt.font)).toFixed(2);
   const pad=W<=80?2.5:4;
   let out='';
   for(let i=0;i<list.length;i+=per){
     const grp=list.slice(i,i+per);
-    out+=`<div class="page" style="width:${W}mm;height:${H}mm;padding:${pad}mm;gap:${pad}mm;--fs:${fs}mm">${grp.map(labelHTML).join(per>1?'<div class="cut"></div>':'')}${per>1&&grp.length<per?'<div class="cut"></div><div style="flex:'+(per-grp.length)+'"></div>':''}</div>`;
+    out+=`<div class="page${row?' row':''}" style="flex-direction:${row?'row':'column'};width:${W}mm;height:${H}mm;padding:${pad}mm;gap:${pad}mm;--fs:${fs}mm">${grp.map(labelHTML).join(per>1?'<div class="cut"></div>':'')}${per>1&&grp.length<per?'<div class="cut"></div><div style="flex:'+(per-grp.length)+'"></div>':''}</div>`;
   }
   el.innerHTML=out;
 }
@@ -445,11 +450,12 @@ $('#backup').onclick=()=>{
 $('#pengirim').value=pengirim;
 $('#pengirim').addEventListener('input',e=>{pengirim=e.target.value;ls.set('lrd_pengirim',pengirim);renderPages()});
 
+if(opt.size==='210x148'){opt.size='148x210';opt.orient='l'}
 function syncOpt(){
-  $('#size').value=opt.size;$('#per').value=opt.per;$('#font').value=opt.font;$('#showBrg').checked=opt.showBrg;$('#onlyNew').checked=opt.onlyNew;
+  $('#orient').value=opt.orient;$('#size').value=opt.size;$('#per').value=opt.per;$('#font').value=opt.font;$('#showBrg').checked=opt.showBrg;$('#onlyNew').checked=opt.onlyNew;
   $('#cw').value=opt.cw;$('#ch').value=opt.ch;$('#customBox').classList.toggle('on',opt.size==='custom');
 }
-for(const id of ['size','per','font','cw','ch'])$('#'+id).addEventListener('input',e=>{opt[id]=e.target.value;ls.set('lrd_opt2',opt);syncOpt();renderPages()});
+for(const id of ['orient','size','per','font','cw','ch'])$('#'+id).addEventListener('input',e=>{opt[id]=e.target.value;ls.set('lrd_opt2',opt);syncOpt();renderPages()});
 for(const id of ['showBrg','onlyNew'])$('#'+id).addEventListener('change',e=>{opt[id]=e.target.checked;ls.set('lrd_opt2',opt);renderPages()});
 
 $('#print').onclick=()=>{
