@@ -196,8 +196,9 @@ function findPrice(q){
 }
 function itemName(q){const f=findPrice(q);return f?f.nama:q}
 
+function splitBlock(t){return String(t||'').replace(/[ \t\u00a0]+(?=(alamat[^:\n]{0,25}:|no\.?\s*(telp|telpon|telepon|tlp|tlpn|hp|wa)\b[^:\n]{0,8}:))/gi,'\n')}
 function parseWA(txt){
-  const lines=txt.replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s*\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').replace(/^\s*\d{1,2}[.:]\d{2}\s*$/,'').trimEnd());
+  const lines=splitBlock(txt).replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s*\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').replace(/^\s*\d{1,2}[.:]\d{2}\s*$/,'').trimEnd());
   const res=[];let cur=null,mode=null;
   const val=l=>l.slice(l.indexOf(':')+1).trim();
   for(const l of lines){
@@ -205,7 +206,7 @@ function parseWA(txt){
     if(/^nama\s*(penerima)?\s*:/i.test(t)){cur={nama:val(t),alamat:[],telp:''};res.push(cur);mode='nama';continue}
     if(!cur)continue;
     if(/^alamat[^:]*:/i.test(t)){const v=val(t);if(v)cur.alamat.push(v);mode='alamat';continue}
-    if(/^(no\.?\s*)?(telp|telpon|telepon|hp|wa|tlp)[^:]*:/i.test(t)){cur.telp=val(t).replace(/\s+\d{1,2}[.:]\d{2}$/,'');mode='telp';continue}
+    if(/^(no\.?\s*)?(telp|telpon|telepon|hp|wa|tlp|tlpn)[^:]*:/i.test(t)){cur.telp=val(t).replace(/\s+\d{1,2}[.:]\d{2}$/,'');mode='telp';continue}
     if(mode==='alamat')cur.alamat.push(t);
   }
   return res.filter(p=>p.nama||p.alamat.length).map(p=>({nama:p.nama,alamat:p.alamat.join(' ').replace(/\s+/g,' ').replace(/\s+,/g,',').trim(),telp:p.telp,items:[{q:'',qty:1}],ins:null,printed:false}));
@@ -305,26 +306,27 @@ function parseCSV(t){
   row.push(cell);rows.push(row);return rows;
 }
 function parseTable(rows){
-  rows=rows.map(r=>r.map(c=>String(c??'').replace(/\s+/g,' ').trim()));
-  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/alamat/i.test(c))&&r.some(c=>/nama|penerima|kol/i.test(c)));
+  rows=rows.map(r=>r.map(c=>String(c??'').replace(/[ \t\u00a0]+/g,' ').trim()));
+  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/alam/i.test(c))&&r.some(c=>/nama|penerima|kol/i.test(c)));
   if(hi<0)return {err:'Judul kolom "Nama" dan "Alamat" ga ketemu di 15 baris pertama.'};
   const H=rows[hi].map(c=>c.toLowerCase());const used=new Set();
   const col=re=>{const i=H.findIndex((h,k)=>!used.has(k)&&re.test(h));if(i>=0)used.add(i);return i};
   const C={};
   C.barang=col(/barang|produk|item|artikel|product/);
-  C.alamat=col(/alamat|address/);
+  C.alamat=col(/alam|address/);
   C.telp=col(/telp|telepon|tlp|hp|whatsapp|\bwa\b|phone|kontak|no\.? ?tel/);
   C.qty=col(/qty|jumlah|quantity|pcs|jml/);
   C.asr=col(/asuransi|nilai/);
   C.harga=col(/harga|price/);
   C.nama=col(/nama|penerima|kol|customer/);
-  if(C.nama<0||C.alamat<0)return {err:'Kolom Nama / Alamat ga ketemu.'};
-  const get=(r,k)=>C[k]>=0?(r[C[k]]||''):'';
+  if(C.nama<0&&C.alamat<0)return {err:'Kolom Nama / Alamat ga ketemu.'};
+  const get=(r,k)=>C[k]>=0?(r[C[k]]||'').replace(/\s+/g,' ').trim():'';
   const out=[];let last=null,newPrice=0;
   for(const r of rows.slice(hi+1)){
     if(!r.some(Boolean))continue;
-    const nama=get(r,'nama'),alamat=get(r,'alamat'),brg=get(r,'barang');
-    let telp=get(r,'telp');if(/^8\d{7,12}$/.test(telp))telp='0'+telp;
+    let nama=get(r,'nama'),alamat=get(r,'alamat'),telp=get(r,'telp');const brg=get(r,'barang');
+    const blk=r.find(c=>/nama\s*(penerima)?\s*:/i.test(c)&&/(alamat|telp|tlp|hp)/i.test(c));
+    if(blk){const b=parseWA(blk)[0];if(b){nama=b.nama;alamat=b.alamat;telp=b.telp||telp}}if(/^8\d{7,12}$/.test(telp))telp='0'+telp;
     const qty=num(get(r,'qty'))||1,harga=num(get(r,'harga')),asr=num(get(r,'asr'));
     let p=last;
     if(nama||alamat){
@@ -340,7 +342,8 @@ function parseTable(rows){
   }
   out.forEach(p=>{if(!p.items.length)p.items.push({q:'',qty:1});if(p._asr)p.ins=rp(p._asr);delete p._asr});
   if(newPrice){ls.set('lrd_prices',prices);priceInfo()}
-  const names={nama:'Nama',alamat:'Alamat',telp:'Telp',barang:'Barang',qty:'Qty',harga:'Harga',asr:'Asuransi'};
+  if(rows.slice(hi+1).some(r=>r.some(c=>/nama\s*:/i.test(c)))){C.blok=1;if(C.nama<0){C.alamat=-1;C.telp=C.telp>=0&&rows[hi][C.telp]&&/telp|tlp|hp/i.test(rows[hi][C.telp])&&!/nama/i.test(rows[hi][C.telp])?C.telp:-1}}
+  const names={blok:'Nama+Alamat+Telp (1 kolom)',nama:'Nama',alamat:'Alamat',telp:'Telp',barang:'Barang',qty:'Qty',harga:'Harga',asr:'Asuransi'};
   return {list:out,cols:Object.keys(names).filter(k=>C[k]>=0).map(k=>names[k]),newPrice};
 }
 function addTable(res){
