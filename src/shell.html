@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHIPLABEL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style id="pagesize">@page{size:148mm 210mm;margin:0}</style>
+<style>
+:root{--ink:#111;--mute:#555;--line:#e3e3e3;--soft:#f4f4f4;--red:#e4002b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
+h1,h2{margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.on{background:var(--ink);color:#fff}
+button.sm{min-height:34px;font-size:13px;padding:0 10px;border-width:1px}
+input,textarea,select{font-size:15px;border:1px solid #999;background:#fff;padding:8px}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.ok{color:#14632b;font-weight:700;font-size:13px}
+.err{color:#9a0019;font-weight:700;font-size:13px}
+header{border-top:8px solid var(--ink);padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+header h1{font-size:30px;font-weight:800;font-stretch:112%;letter-spacing:-.5px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font-size:15px}
+.view{display:none}.view.show{display:block}
+.split{display:flex;flex-wrap:wrap}
+.main{flex:999 1 560px;padding:24px 32px;display:flex;flex-direction:column;gap:20px}
+.side{flex:1 1 400px;background:var(--soft);border-left:1px solid var(--line);padding:24px 32px;display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.main,.side{padding:18px 16px}header{padding:12px 16px}}
+.box{border:2px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.box h2{font-size:16px}
+.drop{border:2px dashed #999;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fafafa}
+.drop.over{border-color:var(--red);background:#fff4f6}
+.filebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--ink);font-weight:700;cursor:pointer;background:#fff;font-size:14px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid var(--red)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.head h2{font-size:20px;font-weight:800}
+.scroll{overflow-x:auto}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.t th,.t td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;font-weight:400}
+.t thead th{font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+.t tbody th{font-weight:700}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t input.ins{width:120px;text-align:right;padding:5px 6px;font-weight:700}
+.t select{max-width:260px;padding:5px;font-size:13px}
+.st{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap;display:inline-block}
+.st.g{background:#e8f5ec;color:#14632b}.st.y{background:#fff1cc;color:#6b4b00}.st.r{background:#fde3e7;color:#9a0019}.st.n{background:#ececec;color:#333}
+.sub{font-size:12px;color:var(--mute);font-weight:400}
+.paper{display:flex;gap:8px;flex-wrap:wrap}
+.sum{display:flex;flex-wrap:wrap;gap:24px;padding:14px 16px;background:var(--soft);font-size:15px}
+.sum b{font-size:22px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:16px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px;overflow-x:auto}
+.page{background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,Helvetica,sans-serif;flex:none}
+.lbl{border:.5mm solid #000;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.lbl .top{display:flex;border-bottom:.35mm solid #000}
+.lbl .from{flex:1;padding:1.6mm 2mm;font-size:calc(var(--fs)*.82);line-height:1.3}
+.lbl .asr{border-left:.35mm solid #000;padding:1.6mm 2mm;min-width:30%;display:flex;flex-direction:column;justify-content:center}
+.lbl .asr small{font-size:calc(var(--fs)*.75);font-weight:700}
+.lbl .asr b{font-size:calc(var(--fs)*1.25)}
+.lbl .to{padding:2mm 2.2mm;flex:1;font-size:var(--fs);line-height:1.32}
+.lbl .tag{font-weight:700;font-size:calc(var(--fs)*.8)}
+.lbl .nm{font-size:calc(var(--fs)*1.45);font-weight:800;margin:.6mm 0 1mm;line-height:1.15}
+.lbl .tl{font-weight:800;font-size:calc(var(--fs)*1.12);margin-top:1.2mm}
+.cut{height:0;border-top:.3mm dashed #000;flex:none}
+#scale{width:100%;display:flex;justify-content:center}
+@media print{
+  body{background:#fff}
+  header,.main,.side>*:not(#pagewrap),#view-track{display:none!important}
+  #view-print{display:block!important}.split{display:block}.side{padding:0;border:0;background:#fff}
+  #pagewrap,#pages{display:block}#scale{display:block}#pages{zoom:1!important}
+  .page{box-shadow:none;margin:0;break-after:page}.page:last-child{break-after:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SHIPLABEL</h1>
+  <nav aria-label="Menu">
+    <button type="button" id="tab-print" class="on">1. Print</button>
+    <button type="button" id="tab-track">2. Track</button>
+  </nav>
+</header>
+
+<section id="view-print" class="view show">
+<div class="split">
+  <div class="main">
+    <div class="two">
+      <div class="box">
+        <h2><label for="wa">Paste</label></h2>
+        <textarea id="wa" rows="4" placeholder="Paste chat alamat di sini"></textarea>
+        <div class="head"><span id="wa-st" class="hint"></span><button type="button" class="sm" id="wa-clear">Kosongkan</button></div>
+      </div>
+      <div class="box">
+        <h2>Drop file TS / IO / SI</h2>
+        <div class="drop" id="drop-nota"><span class="hint">Drop file .xls / .xlsx di sini, atau</span><label class="filebtn"><input type="file" id="f-nota" accept=".xls,.xlsx,.csv" multiple><span>Browse</span></label></div>
+        <span id="nota-st" class="hint"></span>
+      </div>
+    </div>
+    <div>
+      <div class="head" style="margin-bottom:6px"><h2>Preview</h2><span class="hint" id="pv-info"></span></div>
+      <div class="scroll"><table class="t" style="min-width:640px">
+        <thead><tr><th scope="col" style="width:5%">Cetak</th><th scope="col" style="width:29%">Nama KOL</th><th scope="col" style="width:24%">No nota (TS / IO / SI)</th><th scope="col" style="width:18%" class="num">Asuransi</th><th scope="col" style="width:24%">Status</th></tr></thead>
+        <tbody id="pv"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="paper"><button type="button" id="p-a5">A5</button><button type="button" id="p-th">Thermal label</button></div>
+    <div id="pagewrap"><div id="scale"><div id="pages"></div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" id="btn-print">Print</button><button type="button" id="btn-word">Download Word A5</button></div>
+    <p class="hint" id="print-info"></p>
+    <details><summary>Data pengirim</summary><textarea id="pengirim" rows="3" style="width:100%"></textarea></details>
+  </aside>
+</div>
+</section>
+
+<section id="view-track" class="view">
+<div class="main" style="padding-bottom:40px">
+  <div class="head"><h2>Update resi</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><label class="hint" style="display:flex;gap:6px;align-items:center">Bulan <select id="month"></select></label><label class="hint" style="display:flex;gap:6px;align-items:center">Tampilkan <select id="range"><option value="7">7 hari terakhir</option><option value="all">Sebulan penuh</option></select></label></div></div>
+  <div class="two">
+    <div class="box" style="background:var(--soft)"><span class="sub" style="font-weight:700">NOTA DARI PRINT</span><h2 id="nota-sum">Belum ada nota</h2><span class="hint" id="nota-sum2">Upload file TS / IO / SI di menu Print.</span></div>
+    <div class="box">
+      <h2>Drop file resi JNE</h2>
+      <div class="drop" id="drop-resi"><span class="hint">Laporan Resi Riwayat .xlsx, atau</span><label class="filebtn"><input type="file" id="f-resi" accept=".xls,.xlsx" multiple><span>Browse</span></label></div>
+      <span id="resi-st" class="hint"></span>
+    </div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div id="tables"></div>
+  <div class="bar">
+    <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px">Kirim ke REPORT KOL 2026</strong><span class="hint" id="send-info">Baris baru masuk ke tab bulannya. Nota yang sudah ada di sheet tidak ditambah dua kali, cuma resinya yang diisi.</span></div>
+    <button type="button" class="pri" id="btn-send">Kirim ke Google Sheet</button>
+  </div>
+  <details id="gs-det"><summary>Pengaturan Google Sheet</summary>
+    <p class="hint">Tempel alamat Web App dari Apps Script REPORT KOL. Alamat ini disimpan di browser ini saja.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="gs-url" style="flex:1 1 320px" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" id="gs-save">Simpan</button></div>
+  </details>
+  <p class="hint">Status tidak ikut disalin atau dikirim. Yang dipakai hanya kolom yang sama dengan REPORT KOL.</p>
+</div>
+</section>
+<p id="status" role="status" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);margin:0;background:#111;color:#fff;padding:10px 16px;font-weight:700;display:none;z-index:9;max-width:90vw"></p>
