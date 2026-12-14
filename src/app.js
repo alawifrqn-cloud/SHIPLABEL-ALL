@@ -63,7 +63,8 @@ let resi=ls.get('sl_resi',{});        // resi -> {nama,resi,harga,date}
 let manual=ls.get('sl_manual',{});    // no -> resi | '' (dilepas)
 let links=ls.get('sl_links',[]);      // {nama,no,at}
 let insOv=ls.get('sl_ins',{});        // key -> angka
-let pick=ls.get('sl_pick',{});        // nama alamat -> no nota pilihan manual
+let pick=ls.get('sl_pick',{});
+let itemsOv=ls.get('sl_items',{}); // key -> [{name,qty}] barang yang diubah manual        // nama alamat -> no nota pilihan manual
 let skip=ls.get('sl_skip',{});        // key -> true (tidak dicetak)
 let opt=Object.assign({paper:'a5'},ls.get('sl_opt',{}));
 let pengirim=ls.get('lrd_pengirim','PT. DENKA PRATAMA INDONESIA\nTelp : (021) 6250277/087861768258');
@@ -147,20 +148,28 @@ function buildPreview(){
   const used=new Set();const rows=[];
   // pasangan terbaik dulu supaya satu nota tidak dipakai dua alamat
   const pairs=[];
-  addr.forEach((a,i)=>{if(pick[a.nama]&&notes[pick[a.nama]]){pairs.push({i,no:pick[a.nama],v:2});return}
+  addr.forEach((a,i)=>{const pk=pick[a.nama];
+    if(pk==='__none')return;
+    if(pk&&notes[pk]){pairs.push({i,no:pk,v:3});return}
     for(const n of pool){const s=bestSim(a.nama,n.remark);const v=s.v-(n.date<fresh?0.1:0);if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
   pairs.sort((x,y)=>y.v-x.v);const got={};
   for(const p of pairs){if(got[p.i]!=null||used.has(p.no))continue;got[p.i]=p;used.add(p.no)}
   addr.forEach((a,i)=>{const p=got[i];const n=p?notes[p.no]:null;
-    rows.push({key:'a:'+a.nama,a,n,status:!n?'none':(p.v>=SURE?'ok':'maybe')})});
+    const st=pick[a.nama]==='__none'?'free':!n?'none':(p.v>=SURE?'ok':'maybe');
+    rows.push({key:'a:'+a.nama,a,n,status:st})});
   const recent=allNotes().filter(n=>!used.has(n.no)&&!printed.has(n.no)&&top&&n.date>=daysBefore(top,2)&&/^KOL/i.test(n.remark)).sort((x,y)=>x.no<y.no?-1:1);
   for(const n of recent)rows.push({key:'n:'+n.no,a:null,n,status:'wait'});
-  for(const r of rows){const k=r.key;r.auto=r.n?r.n.items.reduce((s,it)=>s+price(it.name)*(it.qty||1),0):0;r.ins=insOv[k]!=null?insOv[k]:r.auto;
+  for(const r of rows){const k=r.key;
+    r.items=itemsOv[k]?itemsOv[k].map(x=>({...x})):(r.n?r.n.items.map(x=>({...x})):[]);
+    r.auto=r.items.reduce((s,it)=>s+price(it.name)*(Number(it.qty)||1),0);
+    r.ins=insOv[k]!=null?insOv[k]:r.auto;
     r.print=!!r.a&&(skip[k]==null?r.status!=='none':!skip[k])}
-  return {rows,addr,pool:pool.filter(n=>!used.has(n.no)&&/KOL/i.test(n.remark)).sort((a,b)=>a.date<b.date?1:-1).slice(0,150)};
+  const free=pool.filter(n=>!used.has(n.no)&&/KOL/i.test(n.remark)).sort((a,b)=>a.date<b.date?1:-1).slice(0,150);
+  return {rows,addr,free};
 }
 let PV={rows:[]};
-const ST={ok:['g','Sesuai'],maybe:['y','Perlu dicek'],none:['r','Nota tidak ditemukan'],wait:['y','Menunggu alamat']};
+const ST={ok:['g','Sesuai'],maybe:['y','Perlu dicek'],none:['r','Nota tidak ditemukan'],wait:['y','Menunggu alamat'],free:['n','Tanpa nota']};
+const optNote=(n,sel)=>`<option value="${esc(n.no)}"${sel?' selected':''}>${esc(n.no)} · ${esc(fmtShort(n.date))} · ${esc(String(n.remark).replace(/^KOL\s*/i,'').slice(0,38))}</option>`;
 function renderPrint(){
   PV=buildPreview();const {rows,addr}=PV;
   const nA=rows.filter(r=>r.status==='ok').length;
@@ -168,16 +177,21 @@ function renderPrint(){
   const m=['TS','IO','SI'].filter(t=>meta[t]);
   $('#nota-st').innerHTML=m.length?`<span class="ok">✓ ${m.join(' · ')}</span> <span class="hint">${Object.keys(notes).length} nota tersimpan</span>`:'';
   const tb=$('#pv');
-  if(!rows.length){tb.innerHTML=`<tr><td colspan="5" class="hint" style="padding:16px 8px">Paste alamat dan drop file TS / IO / SI untuk mulai.</td></tr>`}
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="hint" style="padding:16px 8px">Paste alamat dan drop file TS / IO / SI untuk mulai.</td></tr>`}
   else tb.innerHTML=rows.map((r,i)=>{const [c,t]=ST[r.status];
-    const items=r.n&&r.n.items.length?`<div class="sub">${r.n.items.map(it=>esc(it.name)+(it.qty>1?' × '+it.qty:'')).join('<br>')}</div>`:'';
-    let notaCell=r.n?`${esc(r.n.no)}<div class="sub">${esc(fmtShort(r.n.date))}</div>`:'';
-    if(r.a&&r.status!=='ok'){notaCell+=`<select data-i="${i}" class="pk" aria-label="Pilih nota untuk ${esc(r.a.nama)}"><option value="">${r.n?'Ganti nota…':'Pilih nota…'}</option>${PV.pool.map(n=>`<option value="${esc(n.no)}">${esc(n.no)} · ${esc(String(n.remark).slice(0,40))}</option>`).join('')}</select>`}
     const nm=r.a?esc(r.a.nama):esc(cands(r.n.remark).map(c=>c.s).join(' / ')||r.n.remark);
+    let notaCell,barang;
+    if(r.a){
+      notaCell=`<select data-i="${i}" class="pk" aria-label="Nota untuk ${esc(r.a.nama)}" style="width:100%">${r.n?'':'<option value="">Pilih nota…</option>'}${r.n?optNote(r.n,true):''}<option value="__none"${r.status==='free'?' selected':''}>Tanpa nota</option>${PV.free.map(n=>optNote(n,false)).join('')}</select>${r.n?`<div class="sub">${esc(r.n.no)}</div>`:''}`;
+      barang=r.items.map((it,j)=>{const h=price(it.name);return `<div class="it"><input list="dl-barang" class="bi" data-i="${i}" data-j="${j}" value="${esc(it.name)}" aria-label="Nama barang" placeholder="Ketik nama barang"><input class="bq" type="number" min="1" data-i="${i}" data-j="${j}" value="${esc(it.qty||1)}" aria-label="Jumlah"><button type="button" class="sm bx" data-i="${i}" data-j="${j}" aria-label="Hapus barang">×</button></div><div class="sub" style="margin:-2px 0 6px">${it.name?(h?'SRP Rp '+rp(h):'<span class="err">harga belum ada, isi asuransi manual</span>'):''}</div>`}).join('')+`<button type="button" class="sm ba" data-i="${i}">+ barang</button>`;
+    }else{
+      notaCell=`${esc(r.n.no)}<div class="sub">${esc(fmtShort(r.n.date))}</div>`;
+      barang=`<div class="sub">${r.items.map(it=>esc(it.name)+(it.qty>1?' × '+it.qty:'')).join('<br>')}</div>`;
+    }
     return `<tr><td>${r.a?`<input type="checkbox" data-i="${i}" class="ck" ${r.print?'checked':''} aria-label="Cetak ${esc(r.a.nama)}" style="width:20px;height:20px">`:''}</td>
       <th scope="row">${nm}${r.a?`<div class="sub">${esc(r.a.alamat.slice(0,70))}${r.a.alamat.length>70?'…':''}</div>`:''}</th>
-      <td>${notaCell}${items}</td>
-      <td class="num">${r.a?`<input class="ins" data-i="${i}" inputmode="numeric" value="${rp(r.ins)}" aria-label="Asuransi">`:(r.ins?rp(r.ins):'')}</td>
+      <td>${notaCell}</td><td>${barang}</td>
+      <td class="num">${r.a?`<input class="ins" data-i="${i}" inputmode="numeric" value="${rp(r.ins)}" aria-label="Asuransi">${insOv[r.key]!=null?`<div><button type="button" class="sm rs-ins" data-i="${i}" style="margin-top:4px">Hitung ulang</button></div>`:''}`:(r.ins?rp(r.ins):'')}</td>
       <td><span class="st ${c}">${t}</span></td></tr>`}).join('');
   const nP=rows.filter(r=>r.print).length;
   $('#pv-info').textContent=rows.length?`${nP} label dicetak`:'';
@@ -203,11 +217,18 @@ function renderPages(){
 }
 $('#wa').value=ls.get('sl_wa','');
 $('#wa').addEventListener('input',()=>{ls.set('sl_wa',$('#wa').value);renderPrint()});
-$('#wa-clear').onclick=()=>{$('#wa').value='';ls.set('sl_wa','');insOv={};skip={};pick={};ls.set('sl_ins',insOv);ls.set('sl_skip',skip);ls.set('sl_pick',pick);renderPrint()};
+$('#wa-clear').onclick=()=>{$('#wa').value='';ls.set('sl_wa','');insOv={};skip={};pick={};itemsOv={};ls.set('sl_ins',insOv);ls.set('sl_skip',skip);ls.set('sl_pick',pick);ls.set('sl_items',itemsOv);renderPrint()};
+const saveItems=r=>{itemsOv[r.key]=r.items.filter(x=>x.name||x.qty);ls.set('sl_items',itemsOv)};
 $('#pv').addEventListener('change',e=>{const t=e.target;const r=PV.rows[+t.dataset.i];if(!r)return;
   if(t.classList.contains('ck')){skip[r.key]=!t.checked;ls.set('sl_skip',skip);renderPrint()}
-  if(t.classList.contains('pk')&&t.value){pick[r.a.nama]=t.value;ls.set('sl_pick',pick);renderPrint()}
+  if(t.classList.contains('pk')){if(t.value)pick[r.a.nama]=t.value;else delete pick[r.a.nama];delete itemsOv[r.key];delete insOv[r.key];delete skip[r.key];ls.set('sl_pick',pick);ls.set('sl_items',itemsOv);ls.set('sl_ins',insOv);ls.set('sl_skip',skip);renderPrint()}
+  if(t.classList.contains('bi')){r.items[+t.dataset.j].name=t.value.trim();saveItems(r);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
+  if(t.classList.contains('bq')){r.items[+t.dataset.j].qty=Math.max(1,num(t.value));saveItems(r);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
   if(t.classList.contains('ins')){insOv[r.key]=num(t.value);ls.set('sl_ins',insOv);renderPrint()}});
+$('#pv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=PV.rows[+t.dataset.i];if(!r)return;
+  if(t.classList.contains('ba')){r.items.push({name:'',qty:1});itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);if(skip[r.key]==null){skip[r.key]=false;ls.set('sl_skip',skip)}renderPrint();const ins=document.querySelectorAll(`.bi[data-i="${t.dataset.i}"]`);ins[ins.length-1]?.focus()}
+  if(t.classList.contains('bx')){r.items.splice(+t.dataset.j,1);itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
+  if(t.classList.contains('rs-ins')){delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}});
 $('#p-a5').onclick=()=>{opt.paper='a5';ls.set('sl_opt',opt);renderPages()};
 $('#p-th').onclick=()=>{opt.paper='th';ls.set('sl_opt',opt);renderPages()};
 $('#pengirim').value=pengirim;$('#pengirim').addEventListener('input',e=>{pengirim=e.target.value;ls.set('lrd_pengirim',pengirim);renderPages()});
@@ -308,5 +329,6 @@ function wireDrop(el,input,want){
 wireDrop($('#drop-nota'),$('#f-nota'),'nota');wireDrop($('#drop-resi'),$('#f-resi'),'resi');
 function renderAll(){renderPrint();if($('#view-track').classList.contains('show'))renderTrack()}
 window.addEventListener('resize',()=>renderPages());
+(()=>{const seen=new Set(),o=[];for(const x of PL.items){const k=x.n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push(x.n)}}for(const n of BUILTIN){const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push(n)}}const dl=document.createElement('datalist');dl.id='dl-barang';dl.innerHTML=o.map(n=>`<option value="${esc(n)}">`).join('');document.body.appendChild(dl)})();
 renderPrint();if(location.hash==='#track')show('track');
 }

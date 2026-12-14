@@ -49,6 +49,7 @@ nav button{font-size:15px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t input.ins{width:120px;text-align:right;padding:5px 6px;font-weight:700}
 .t select{max-width:260px;padding:5px;font-size:13px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 56px 34px;gap:4px;margin-bottom:4px}.it input{padding:5px 6px;font-size:13px;width:100%}
 .st{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap;display:inline-block}
 .st.g{background:#e8f5ec;color:#14632b}.st.y{background:#fff1cc;color:#6b4b00}.st.r{background:#fde3e7;color:#9a0019}.st.n{background:#ececec;color:#333}
 .sub{font-size:12px;color:var(--mute);font-weight:400}
@@ -107,8 +108,8 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
     </div>
     <div>
       <div class="head" style="margin-bottom:6px"><h2>Preview</h2><span class="hint" id="pv-info"></span></div>
-      <div class="scroll"><table class="t" style="min-width:640px">
-        <thead><tr><th scope="col" style="width:5%">Cetak</th><th scope="col" style="width:29%">Nama KOL</th><th scope="col" style="width:24%">No nota (TS / IO / SI)</th><th scope="col" style="width:18%" class="num">Asuransi</th><th scope="col" style="width:24%">Status</th></tr></thead>
+      <div class="scroll"><table class="t" style="min-width:960px">
+        <thead><tr><th scope="col" style="width:5%">Cetak</th><th scope="col" style="width:20%">Nama KOL</th><th scope="col" style="width:20%">No nota (TS / IO / SI)</th><th scope="col" style="width:29%">Barang</th><th scope="col" style="width:12%" class="num">Asuransi</th><th scope="col" style="width:14%">Status</th></tr></thead>
         <tbody id="pv"></tbody>
       </table></div>
     </div>
