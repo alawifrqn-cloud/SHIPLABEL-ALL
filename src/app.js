@@ -112,7 +112,7 @@ function parseFile(rows){
   if(d.type==='SI'){const ci=H.findIndex(x=>/^NOMOR\s*#/.test(x)),cd=col('TANGGAL'),ck=col('KETERANGAN');let grp='';
     for(const r of body){const no=String(r[ci]||'');
       if(!/^SI/i.test(no)){const t=r.filter(x=>x!=='').map(String);if(t.length===1&&!/^\d/.test(t[0]))grp=t[0];continue}
-      const k=r[ck]||'';if(!/KOL/i.test(grp)&&!/^KOL/i.test(k))continue;
+      const k=r[ck]||'';
       out.push({type:'SI',no,date:toYmd(r[cd]),ref:'',remark:k,items:[]})}}
   if(d.type==='RESI'){const c={nama:col('NAMA PENERIMA'),resi:col('RESI'),harga:col('HARGA BARANG'),date:col('TANGGAL ENTRY')};
     for(const r of body){const no=r[c.resi];if(!no)continue;out.push({nama:r[c.nama],resi:String(no),harga:num(r[c.harga]),date:toYmd(r[c.date])})}}
