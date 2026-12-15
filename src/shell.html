@@ -90,7 +90,8 @@ a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;bord
 .go .ic{width:52px;height:52px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
 .go b{font-size:24px;font-weight:800}
 .go .cta{margin-left:auto;background:var(--acc);color:#fff;padding:11px 16px;border-radius:8px;font-weight:600;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
-.kpi{padding:16px;display:flex;flex-direction:column;gap:2px}.kpi b{font-size:28px;font-weight:800}
+.kpi{padding:16px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-height:0;cursor:pointer;font-weight:400}.kpi:hover{border-color:var(--acc)}.kpi.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.rsw{display:flex;gap:4px;margin-top:4px}.rsw .rs{flex:1;min-width:0;padding:6px 8px;font-size:13px}.rsv{display:flex;gap:6px;align-items:center}.rx{min-height:26px!important;padding:0 7px!important;color:var(--mute)}tr.need>*{background:#fffdf5}.kpi b{font-size:28px;font-weight:800}
 .field label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
 .field input{width:100%}
 .vh{position:absolute;left:-9999px}
@@ -215,6 +216,8 @@ a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;bord
     <div class="drop" id="drop-resi"><span data-t="drop_resi_hint">Laporan Resi Riwayat .xlsx, atau</span><label class="filebtn"><input type="file" id="f-resi" accept=".xls,.xlsx,.htm,.html" multiple><span>Browse</span></label><span id="resi-st" style="margin-left:auto"></span></div>
   </div>
   <div class="four" id="sum"></div>
+  <div id="tf-info" class="hint" style="display:flex;gap:10px;align-items:center"></div>
+  <datalist id="dl-free"></datalist>
   <div id="tables" style="display:flex;flex-direction:column;gap:18px"></div>
   <div class="card pad" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px" data-t="send_title">Kirim ke REPORT KOL 2026</strong><span class="hint" id="send-info"></span></div>

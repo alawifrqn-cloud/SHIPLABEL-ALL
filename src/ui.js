@@ -34,7 +34,7 @@ id:{nav_home:'Beranda',nav_settings:'Pengaturan',pending:'Kiriman pending',pendi
  del_notes:'Hapus nota tersimpan ({n})',del_resi:'Hapus resi tersimpan ({n})',del_links:'Hapus riwayat cetak ({n})',sure:'Yakin? Klik lagi',saved:'Tersimpan',test_ok:'✓ Terhubung ke REPORT KOL',test_fail:'Tidak bisa terhubung: ',testing:'Mengecek…',deleted:'Dihapus',
  f_unknown:'{f}: format tidak dikenali',f_resi_moved:'{f}: file resi, dipindah ke Track ({n} resi)',f_nota_moved:'{f}: file {t}, disimpan sebagai nota',f_resi:'✓ {n} resi',f_nota:'✓ {t} · {n} nota',range_moved:'Rentang tanggal disesuaikan dengan isi file',
  nav_data:'Data',d_nota:'Nota',d_resi:'Resi',d_links:'Riwayat cetak',d_all_type:'Semua jenis',d_all_st:'Semua status',d_q:'Cari nama, no nota, resi…',d_reset:'Reset',d_count:'{n} baris',d_empty:'Tidak ada data yang cocok.',d_from:'Dari',d_to:'Sampai',not_printed:'Belum dicetak',c_items:'Barang',c_name:'Nama',c_price:'Harga',c_used:'Dipakai di nota',c_printed_at:'Tanggal cetak',unused:'Belum terpakai',view_notes:'Lihat nota ({n})',view_resi:'Lihat resi ({n})',view_links:'Lihat riwayat cetak ({n})',open_note:'Buka',
- nothing_send:'Tidak ada nota di rentang ini',drop_all:'Lepas file di sini',drop_all_sub:'TS, IO, SI, dan resi JNE bisa sekaligus',frameset:'file ini kosong karena sudah dibuka lalu disimpan ulang di Excel. Upload file asli hasil download dari sistem, atau drop file sheet001.htm dari folder …_files di sebelahnya',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
+ nothing_send:'Tidak ada nota di rentang ini',tf_on:'Filter: {x}',tf_clear:'Tampilkan semua',rs_ph:'Ketik nama / no resi…',attach_to:'Pasang ke nota',fa_ph:'Ketik no nota / nama…',rs_many:'Ada {n} resi dengan nama itu, pilih dari daftar',rs_unknown:'Resi tidak ditemukan. Ketik no resi lengkap atau pilih dari daftar',rs_set:'{r} dipasang ke {n}',rs_nonote:'No nota tidak ditemukan',rs_many_n:'Ada {n} nota yang cocok, pilih dari daftar',drop_all:'Lepas file di sini',drop_all_sub:'TS, IO, SI, dan resi JNE bisa sekaligus',frameset:'file ini kosong karena sudah dibuka lalu disimpan ulang di Excel. Upload file asli hasil download dari sistem, atau drop file sheet001.htm dari folder …_files di sebelahnya',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
 en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_sub:'No tracking no. yet, last 7 days',more:'Show all ({n})',less:'Show less',c_type:'Type',c_nota:'Note no.',c_date:'Date',c_resi:'Tracking',c_action:'Action',go_print:'Start printing',go_track:'Update tracking',
  print_title:'Print labels',paste_ph:'Paste the address chat here',clear:'Clear',drop_nota:'Drop TS / IO / SI files',drop_hint:'Drop several files at once here (TS, IO, SI), or',range:'Note date',r_today:'Today',r_yest:'Yesterday',r_7d:'Last 7 days',r_30d:'Last 30 days',r_month:'This month',r_lastmonth:'Last month',r_custom:'Custom range',r_fullmonth:'Whole month',
  c_print:'Print',c_kol:'KOL name',c_nota2:'Note no. (TS / IO / SI)',c_item:'Items',c_ins:'Insurance',word:'Download Word A5',edit_label:'Edit label text',
@@ -52,7 +52,7 @@ en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_
  del_notes:'Delete saved notes ({n})',del_resi:'Delete saved tracking nos. ({n})',del_links:'Delete print history ({n})',sure:'Sure? Click again',saved:'Saved',test_ok:'✓ Connected to REPORT KOL',test_fail:'Cannot connect: ',testing:'Checking…',deleted:'Deleted',
  f_unknown:'{f}: unknown format',f_resi_moved:'{f}: tracking file, moved to Track ({n})',f_nota_moved:'{f}: {t} file, saved as notes',f_resi:'✓ {n} tracking nos.',f_nota:'✓ {t} · {n} notes',range_moved:'Date range adjusted to the files',
  nav_data:'Data',d_nota:'Notes',d_resi:'Tracking',d_links:'Print history',d_all_type:'All types',d_all_st:'All statuses',d_q:'Search name, note no., tracking…',d_reset:'Reset',d_count:'{n} rows',d_empty:'No matching data.',d_from:'From',d_to:'To',not_printed:'Not printed',c_items:'Items',c_name:'Name',c_price:'Price',c_used:'Used on note',c_printed_at:'Printed on',unused:'Unused',view_notes:'View notes ({n})',view_resi:'View tracking nos. ({n})',view_links:'View print history ({n})',open_note:'Open',
- nothing_send:'No notes in this range',drop_all:'Drop files here',drop_all_sub:'TS, IO, SI and JNE tracking files, all at once',frameset:'this file is empty because it was opened and re-saved in Excel. Upload the original download from the system, or drop sheet001.htm from the …_files folder next to it',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
+ nothing_send:'No notes in this range',tf_on:'Filter: {x}',tf_clear:'Show all',rs_ph:'Type name / tracking no.…',attach_to:'Attach to note',fa_ph:'Type note no. / name…',rs_many:'{n} tracking nos. match that name, pick from the list',rs_unknown:'Tracking no. not found. Type the full number or pick from the list',rs_set:'{r} attached to {n}',rs_nonote:'Note no. not found',rs_many_n:'{n} notes match, pick from the list',drop_all:'Drop files here',drop_all_sub:'TS, IO, SI and JNE tracking files, all at once',frameset:'this file is empty because it was opened and re-saved in Excel. Upload the original download from the system, or drop sheet001.htm from the …_files folder next to it',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
 const t=(k,v)=>{let s=(TX[opt.lang]||TX.id)[k]??TX.id[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],DAY_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fmtD=s=>{const d=pd(s);if(!d)return '';return opt.lang==='en'?`${pad(d.getDate())} ${MON_EN[d.getMonth()]} ${d.getFullYear()}`:fmtShort(s)};
@@ -223,7 +223,7 @@ $('#btn-word').onclick=()=>{
 };
 
 /* ---------- TRACK ---------- */
-let TR=null;
+let TR=null;let tf='';
 function trackData(){
   const [f,tt]=rangeOf(opt.tpreset,opt.tfrom,opt.tto);
   const list=allNotes().filter(n=>n.date>=f&&n.date<=tt).sort((a,b)=>a.date===b.date?(a.no<b.no?-1:1):(a.date<b.date?-1:1));
@@ -241,16 +241,24 @@ function renderTrack(){
   const nR=Object.keys(resi).length;$('#resi-st').innerHTML=nR?`<span class="ok">${esc(t('f_resi',{n:nR}))}</span>`:'';
   TR=trackData();const {rows,free}=TR;
   const c={g:0,y:0,n:0};rows.forEach(r=>c[r.st[0]]++);
-  const kpi=(n,k,col)=>`<div class="card kpi"><b style="color:${col}">${n}</b><span class="hint">${esc(t(k))}</span></div>`;
-  $('#sum').innerHTML=kpi(c.g,'kpi_ok','var(--ok)')+kpi(c.y,'kpi_check','var(--y)')+kpi(c.n,'kpi_none','var(--ink)')+kpi(free.length,'kpi_free','var(--ink)');
-  const sel=r=>`<select data-no="${esc(r.n.no)}" class="rs" aria-label="${esc(t('sel_pick'))}"><option value="">${esc(r.resi?t('sel_change'):t('sel_pick'))}</option>${r.resi?`<option value="-">${esc(t('sel_remove'))}</option>`:''}${free.map(f=>`<option value="${esc(f.resi)}">${esc(f.nama)} · ${esc(f.resi)}</option>`).join('')}</select>`;
-  const tbl=(type,title,withRef)=>{const rs=rows.filter(r=>r.n.type===type);
+  const kpi=(f,n,k,col)=>`<button type="button" class="card kpi${tf===f?' on':''}" data-f="${f}" aria-pressed="${tf===f}"><b style="color:${col}">${n}</b><span class="hint">${esc(t(k))}</span></button>`;
+  $('#sum').innerHTML=kpi('g',c.g,'kpi_ok','var(--ok)')+kpi('y',c.y,'kpi_check','var(--y)')+kpi('n',c.n,'kpi_none','var(--ink)')+kpi('free',free.length,'kpi_free','var(--ink)');
+  $('#tf-info').innerHTML=tf?`${esc(t('tf_on',{x:t({g:'kpi_ok',y:'kpi_check',n:'kpi_none',free:'kpi_free'}[tf])}))} <button type="button" class="sm" id="tf-clear">${esc(t('tf_clear'))}</button>`:'';
+  const dl=$('#dl-free');dl.innerHTML=free.map(f=>`<option value="${esc(f.resi)}" label="${esc([f.nama,f.harga?rp(num(f.harga)):'',fmtD(f.date||'')].filter(Boolean).join(' · '))}">`).join('');
+  const inp=r=>`<div class="rsw"><input class="rs" list="dl-free" data-no="${esc(r.n.no)}" placeholder="${esc(t('rs_ph'))}" aria-label="${esc(t('sel_pick'))} ${esc(r.n.no)}" autocomplete="off">${r.resi?`<button type="button" class="sm rx" data-no="${esc(r.n.no)}" title="${esc(t('sel_remove'))}" aria-label="${esc(t('sel_remove'))}">✕</button>`:''}</div>`;
+  const ORD={y:0,n:1,g:2};
+  if(tf==='free'){
+    const noteDl=rows.filter(r=>!r.resi).map(r=>`<option value="${esc(r.n.no)}" label="${esc((r.n.remark||'').slice(0,70))}">`).join('');
+    $('#tables').innerHTML=`<datalist id="dl-open">${noteDl}</datalist><div class="card pad box"><div class="head"><h2>${esc(t('kpi_free'))} <span class="hint" style="font-weight:500">${free.length}</span></h2></div><div class="scroll"><table class="t" style="min-width:820px"><thead><tr><th scope="col">${esc(t('col_resi'))}</th><th scope="col">${esc(t('c_name'))}</th><th scope="col">${esc(t('c_date'))}</th><th scope="col">${esc(t('c_price'))}</th><th scope="col" style="width:30%">${esc(t('attach_to'))}</th></tr></thead><tbody>${free.map(f=>`<tr><th scope="row" style="font-variant-numeric:tabular-nums">${esc(f.resi)}</th><td>${esc(f.nama||'')}</td><td style="white-space:nowrap">${esc(fmtD(f.date||''))}</td><td>${f.harga?esc(rp(num(f.harga))):''}</td><td><input class="fa" list="dl-open" data-resi="${esc(f.resi)}" placeholder="${esc(t('fa_ph'))}" autocomplete="off" style="width:100%"></td></tr>`).join('')||`<tr><td colspan="5" class="hint">${esc(t('d_empty'))}</td></tr>`}</tbody></table></div></div>`;
+    sendInfo();return}
+  const tbl=(type,title,withRef)=>{const rs=rows.filter(r=>r.n.type===type&&(!tf||r.st[0]===tf)).sort((a,b)=>ORD[a.st[0]]-ORD[b.st[0]]||(a.n.date<b.n.date?-1:a.n.date>b.n.date?1:0));
+    if(tf&&!rs.length)return '';
     const head=[t('col_date'),t('col_nota'),...(withRef?[t('col_ref')]:[]),'Remark',t('col_resi'),t('col_eksp'),'Status'];
-    const w=withRef?[11,15,11,28,15,7,13]:[12,17,33,17,8,13];
-    const body=rs.map(r=>`<tr><td style="white-space:nowrap">${esc(fmtD(r.n.date))}</td><th scope="row">${esc(r.n.no)}</th>${withRef?`<td>${esc(r.n.ref)}</td>`:''}<td>${esc(r.n.remark)}</td><td style="font-variant-numeric:tabular-nums">${esc(r.resi)}${(r.st[0]!=='g'&&(free.length||r.resi))?'<div>'+sel(r)+'</div>':''}</td><td>${esc(r.eksp)}</td><td><span class="st ${r.st[0]}">${esc(r.st[1])}</span></td></tr>`).join('')||`<tr><td colspan="${head.length}" class="hint">${esc(t('empty_type',{t:type}))}</td></tr>`;
+    const w=withRef?[10,14,10,26,20,7,13]:[11,16,31,22,7,13];
+    const body=rs.map(r=>`<tr class="${r.st[0]==='g'?'':'need'}"><td style="white-space:nowrap">${esc(fmtD(r.n.date))}</td><th scope="row">${esc(r.n.no)}</th>${withRef?`<td>${esc(r.n.ref)}</td>`:''}<td>${esc(r.n.remark)}</td><td style="font-variant-numeric:tabular-nums">${r.resi?`<div class="rsv">${esc(r.resi)}${r.st[0]==='g'?`<button type="button" class="sm rx" data-no="${esc(r.n.no)}" title="${esc(t('sel_remove'))}" aria-label="${esc(t('sel_remove'))}">✕</button>`:''}</div>`:''}${r.st[0]!=='g'?inp(r):''}</td><td>${esc(r.eksp)}</td><td><span class="st ${r.st[0]}">${esc(r.st[1])}</span></td></tr>`).join('')||`<tr><td colspan="${head.length}" class="hint">${esc(t('empty_type',{t:type}))}</td></tr>`;
     return `<div class="card pad box"><div class="head" style="align-items:center"><h2>${esc(title)} <span class="hint" style="font-weight:500">${esc(t('n_notes',{n:rs.length}))}</span></h2><button type="button" data-copy="${type}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>${esc(t('copy'))}</button></div>
       <div class="scroll"><table class="t" style="min-width:900px"><thead><tr>${head.map((h,i)=>`<th scope="col" style="width:${w[i]}%">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`};
-  $('#tables').innerHTML=tbl('IO',t('t_io'),true)+tbl('TS',t('t_ts'),true)+tbl('SI',t('t_si'),false);
+  $('#tables').innerHTML=(tbl('IO',t('t_io'),true)+tbl('TS',t('t_ts'),true)+tbl('SI',t('t_si'),false))||`<div class="card pad hint">${esc(t('d_empty'))}</div>`;
   sendInfo();
 }
 function sendInfo(){const url=ls.get('sl_gs','');const last=ls.get('sl_lastsend',null);const el=$('#send-info');
@@ -260,7 +268,19 @@ function sheetRows(type,mo){return TR.rows.filter(r=>r.n.type===type&&(!mo||r.n.
 $('#tables').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
   const tsv=sheetRows(b.dataset.copy).map(r=>r.map(v=>String(v).replace(/\t|\n/g,' ')).join('\t')).join('\n');
   try{await navigator.clipboard.writeText(tsv);toast(t('copied'))}catch(err){toast(t('copy_fail'))}});
-$('#tables').addEventListener('change',e=>{const s=e.target.closest('.rs');if(!s||!s.value)return;manual[s.dataset.no]=s.value==='-'?'':s.value;ls.set('sl_manual',manual);renderTrack()});
+function pickResi(v){v=String(v||'').trim();if(!v)return '';const F=TR.free;
+  const A=Object.values(resi);const ex=A.find(f=>f.resi.toUpperCase()===v.toUpperCase());if(ex)return ex.resi;
+  let nm=F.filter(f=>(f.nama||'').toLowerCase().includes(v.toLowerCase()));if(!nm.length)nm=A.filter(f=>(f.nama||'').toLowerCase().includes(v.toLowerCase()));if(nm.length===1)return nm[0].resi;
+  if(nm.length>1){toast(t('rs_many',{n:nm.length}));return null}
+  if(/^[A-Z0-9-]{8,}$/i.test(v.replace(/\s/g,'')))return v.replace(/\s/g,'').toUpperCase();
+  toast(t('rs_unknown'));return null}
+$('#tables').addEventListener('change',e=>{
+  const s=e.target.closest('.rs');if(s){const r=pickResi(s.value);if(!r){if(r===null)s.select();return}manual[s.dataset.no]=r;ls.set('sl_manual',manual);toast(t('rs_set',{r,n:s.dataset.no}));renderTrack();return}
+  const a=e.target.closest('.fa');if(a){let no=a.value.trim();if(!no)return;if(!notes[no]){const q=no.toLowerCase();const m=TR.rows.filter(r=>!r.resi&&((r.n.remark||'').toLowerCase().includes(q)||r.n.no.toLowerCase().includes(q)));if(m.length===1)no=m[0].n.no;else{toast(m.length?t('rs_many_n',{n:m.length}):t('rs_nonote'));a.select();return}}manual[no]=a.dataset.resi;ls.set('sl_manual',manual);toast(t('rs_set',{r:a.dataset.resi,n:no}));renderTrack()}});
+$('#tables').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.rs,.fa')){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}))}});
+$('#tables').addEventListener('click',e=>{const x=e.target.closest('.rx');if(!x)return;manual[x.dataset.no]='';ls.set('sl_manual',manual);renderTrack()});
+$('#sum').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;tf=tf===b.dataset.f?'':b.dataset.f;renderTrack()});
+$('#tf-info').addEventListener('click',e=>{if(e.target.id==='tf-clear'){tf='';renderTrack()}});
 $('#trng').addEventListener('change',e=>{opt.tpreset=e.target.value;if(opt.tpreset==='custom'&&!opt.tfrom){opt.tfrom=daysBefore(today(),6);opt.tto=today()}saveOpt();renderTrack()});
 ['t-from','t-to'].forEach(id=>$('#'+id).addEventListener('change',e=>{opt[id==='t-from'?'tfrom':'tto']=e.target.value;saveOpt();renderTrack()}));
 $('#btn-send').onclick=async()=>{

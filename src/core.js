@@ -134,7 +134,7 @@ function months(){const s=new Set(allNotes().map(n=>n.date.slice(0,7)).filter(Bo
 function assign(list,pre){
   // resi -> nota, satu lawan satu (pre = resi yang sudah dipakai)
   const R=Object.values(resi);const res={};const usedR=new Set(pre||[]);const usedN=new Set();
-  for(const [no,r] of Object.entries(manual)){if(r&&resi[r]&&!(pre&&pre.has(r))){res[no]={resi:resi[r],why:'manual'};usedR.add(r)}usedN.add(no)}
+  for(const [no,r] of Object.entries(manual)){if(r&&!(pre&&pre.has(r))){res[no]={resi:resi[r]||{resi:r,nama:'',date:'',typed:true},why:'manual'};usedR.add(r)}usedN.add(no)}
   const pairs=[];
   for(const n of list){if(usedN.has(n.no))continue;
     const ln=links.filter(l=>l.no===n.no);
