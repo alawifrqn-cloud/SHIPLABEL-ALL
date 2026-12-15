@@ -63,13 +63,20 @@ function findSheet_(ss, name) {
   return null;
 }
 
-/** Cari tabel di baris judul: tiap tabel mulai dari kolom bertuliskan TANGGAL. */
+/** Cari baris judul (ada TANGGAL dan NO NOTA) di 30 baris pertama; tiap tabel mulai dari kolom TANGGAL. */
 function findBlocks_(sh) {
   var lastCol = sh.getLastColumn(), lastRow = Math.max(sh.getLastRow(), 2);
-  var head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (v) { return String(v).trim().toUpperCase(); });
+  var all = sh.getRange(1, 1, lastRow, lastCol).getValues();
+  var hr = -1;
+  for (var x = 0; x < Math.min(30, all.length); x++) {
+    var u = all[x].map(function (v) { return String(v).trim().toUpperCase(); });
+    if (u.indexOf('TANGGAL') >= 0 && u.indexOf('NO NOTA') >= 0) { hr = x; break; }
+  }
+  if (hr < 0) return {};
+  var head = all[hr].map(function (v) { return String(v).trim().toUpperCase(); });
   var starts = [];
   head.forEach(function (v, i) { if (v === 'TANGGAL') starts.push(i); });
-  var blocks = [], all = sh.getRange(1, 1, lastRow, lastCol).getValues();
+  var blocks = [];
   starts.forEach(function (s, k) {
     var cols = {}, c = s;
     while (c < head.length && head[c] !== '' && (k + 1 >= starts.length || c < starts[k + 1])) {
@@ -83,8 +90,8 @@ function findBlocks_(sh) {
       c++;
     }
     if (cols.no == null) return;
-    var type = null, last = 1;
-    for (var r = 1; r < all.length; r++) {
+    var type = null, last = hr + 1;
+    for (var r = hr + 1; r < all.length; r++) {
       var v = String(all[r][cols.no]).trim();
       if (v) { last = r + 1; if (!type) { var p = v.toUpperCase().slice(0, 2); if (p === 'IO' || p === 'TS' || p === 'SI') type = p; } }
     }
