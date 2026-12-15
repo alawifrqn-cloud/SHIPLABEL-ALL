@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const rp=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const num=s=>{if(typeof s==='number')return Math.round(s);s=String(s||'').replace(/rp\.?/i,'').replace(/\s/g,'');s=s.replace(/[.,]\d{1,2}$/,'');return Number(s.replace(/[^\d]/g,''))||0};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan browser penuh')}}};
-let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',4500)}
+let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',Math.min(12000,3000+m.length*40))}
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -71,8 +71,11 @@ const SURE=0.9,MAYBE=0.78;
 let xP=null;
 function loadXLSX(){if(window.XLSX)return Promise.resolve();return xP||(xP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xP=null;no(new Error('Butuh koneksi internet untuk membaca file Excel'))};document.head.appendChild(s)}))}
 async function readRows(f){
+  const buf=await f.arrayBuffer();
+  const head=new TextDecoder().decode(buf.slice(0,2000));
+  if(/Excel Workbook Frameset|<frameset/i.test(head))throw new Error(T_FRAMESET());
   await loadXLSX();
-  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
   const ws=wb.Sheets[wb.SheetNames[0]];
   return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).map(r=>r.map(cell));
 }
@@ -95,16 +98,16 @@ function parseFile(rows){
     out.push(...Object.values(by))}
   if(d.type==='IO'){const c={no:col('IA_NO'),date:col('IA_DATE'),rem:col('REMARK'),ref:col('REFERENCE_NO')};
     for(const r of body){const no=r[c.no];if(!/^IO/i.test(no))continue;out.push({type:'IO',no,date:toYmd(r[c.date]),ref:r[c.ref]||'',remark:r[c.rem]||'',items:[]})}}
-  if(d.type==='SI'){const ci=H.findIndex(x=>/^NOMOR\s*#/.test(x)),cd=col('TANGGAL'),ck=col('KETERANGAN');let grp='';
-    for(const r of body){const no=String(r[ci]||'');
-      if(!/^SI/i.test(no)){const t=r.filter(x=>x!=='').map(String);if(t.length===1&&!/^\d/.test(t[0]))grp=t[0];continue}
-      const k=r[ck]||'';
-      out.push({type:'SI',no,date:toYmd(r[cd]),ref:'',remark:k,items:[]})}}
+  if(d.type==='SI'){const ci=H.findIndex(x=>/^NOMOR\s*#/.test(x)),cd=col('TANGGAL'),ck=col('KETERANGAN'),cb=col('NAMA BARANG'),cq=col('KUANTITAS');const by={};
+    for(const r of body){const no=String(r[ci]||'').trim();if(!/^SI/i.test(no))continue;
+      const n=by[no]||(by[no]={type:'SI',no,date:toYmd(r[cd]),ref:'',remark:r[ck]||'',items:[]});
+      if(cb>=0&&r[cb])n.items.push({name:r[cb],qty:num(String(r[cq]).replace(/\.0+$/,''))||1})}
+    out.push(...Object.values(by))}
   if(d.type==='RESI'){const c={nama:col('NAMA PENERIMA'),resi:col('RESI'),harga:col('HARGA BARANG'),date:col('TANGGAL ENTRY')};
     for(const r of body){const no=r[c.resi];if(!no)continue;out.push({nama:r[c.nama],resi:String(no),harga:num(r[c.harga]),date:toYmd(r[c.date])})}}
   return {type:d.type,rows:out};
 }
-function addNotes(res,file){for(const n of res.rows)notes[n.no]=n;meta[res.type]={file,at:ymd(new Date()),n:res.rows.length};ls.set('sl_notes',notes);ls.set('sl_meta',meta)}
+function addNotes(res,file){for(const n of res.rows){const o=notes[n.no];if(o&&o.items&&o.items.length&&!(n.items&&n.items.length))n.items=o.items;notes[n.no]=n}meta[res.type]={file,at:ymd(new Date()),n:res.rows.length};ls.set('sl_notes',notes);ls.set('sl_meta',meta)}
 function addResi(rows,file){for(const r of rows)resi[r.resi]=r;meta.RESI={file,at:ymd(new Date()),n:rows.length};ls.set('sl_resi',resi);ls.set('sl_meta',meta)}
 
 /* ---------- alamat dari WA ---------- */

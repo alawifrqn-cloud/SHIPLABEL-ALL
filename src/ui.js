@@ -34,7 +34,7 @@ id:{nav_home:'Beranda',nav_settings:'Pengaturan',pending:'Kiriman pending',pendi
  del_notes:'Hapus nota tersimpan ({n})',del_resi:'Hapus resi tersimpan ({n})',del_links:'Hapus riwayat cetak ({n})',sure:'Yakin? Klik lagi',saved:'Tersimpan',test_ok:'✓ Terhubung ke REPORT KOL',test_fail:'Tidak bisa terhubung: ',testing:'Mengecek…',deleted:'Dihapus',
  f_unknown:'{f}: format tidak dikenali',f_resi_moved:'{f}: file resi, dipindah ke Track ({n} resi)',f_nota_moved:'{f}: file {t}, disimpan sebagai nota',f_resi:'✓ {n} resi',f_nota:'✓ {t} · {n} nota',range_moved:'Rentang tanggal disesuaikan dengan isi file',
  nav_data:'Data',d_nota:'Nota',d_resi:'Resi',d_links:'Riwayat cetak',d_all_type:'Semua jenis',d_all_st:'Semua status',d_q:'Cari nama, no nota, resi…',d_reset:'Reset',d_count:'{n} baris',d_empty:'Tidak ada data yang cocok.',d_from:'Dari',d_to:'Sampai',not_printed:'Belum dicetak',c_items:'Barang',c_name:'Nama',c_price:'Harga',c_used:'Dipakai di nota',c_printed_at:'Tanggal cetak',unused:'Belum terpakai',view_notes:'Lihat nota ({n})',view_resi:'Lihat resi ({n})',view_links:'Lihat riwayat cetak ({n})',open_note:'Buka',
- nothing_send:'Tidak ada nota di rentang ini',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
+ nothing_send:'Tidak ada nota di rentang ini',frameset:'file ini kosong karena sudah dibuka lalu disimpan ulang di Excel. Upload file asli hasil download dari sistem, atau di Excel pilih Save As → Excel Workbook (.xlsx)',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
 en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_sub:'No tracking no. yet, last 7 days',more:'Show all ({n})',less:'Show less',c_type:'Type',c_nota:'Note no.',c_date:'Date',c_resi:'Tracking',c_action:'Action',go_print:'Start printing',go_track:'Update tracking',
  print_title:'Print labels',paste_ph:'Paste the address chat here',clear:'Clear',drop_nota:'Drop TS / IO / SI files',drop_hint:'Drop .xls / .xlsx files here, or',range:'Note date',r_today:'Today',r_yest:'Yesterday',r_7d:'Last 7 days',r_30d:'Last 30 days',r_month:'This month',r_lastmonth:'Last month',r_custom:'Custom range',r_fullmonth:'Whole month',
  c_print:'Print',c_kol:'KOL name',c_nota2:'Note no. (TS / IO / SI)',c_item:'Items',c_ins:'Insurance',word:'Download Word A5',edit_label:'Edit label text',
@@ -52,7 +52,7 @@ en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_
  del_notes:'Delete saved notes ({n})',del_resi:'Delete saved tracking nos. ({n})',del_links:'Delete print history ({n})',sure:'Sure? Click again',saved:'Saved',test_ok:'✓ Connected to REPORT KOL',test_fail:'Cannot connect: ',testing:'Checking…',deleted:'Deleted',
  f_unknown:'{f}: unknown format',f_resi_moved:'{f}: tracking file, moved to Track ({n})',f_nota_moved:'{f}: {t} file, saved as notes',f_resi:'✓ {n} tracking nos.',f_nota:'✓ {t} · {n} notes',range_moved:'Date range adjusted to the files',
  nav_data:'Data',d_nota:'Notes',d_resi:'Tracking',d_links:'Print history',d_all_type:'All types',d_all_st:'All statuses',d_q:'Search name, note no., tracking…',d_reset:'Reset',d_count:'{n} rows',d_empty:'No matching data.',d_from:'From',d_to:'To',not_printed:'Not printed',c_items:'Items',c_name:'Name',c_price:'Price',c_used:'Used on note',c_printed_at:'Printed on',unused:'Unused',view_notes:'View notes ({n})',view_resi:'View tracking nos. ({n})',view_links:'View print history ({n})',open_note:'Open',
- nothing_send:'No notes in this range',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
+ nothing_send:'No notes in this range',frameset:'this file is empty because it was opened and re-saved in Excel. Upload the original download from the system, or in Excel use Save As → Excel Workbook (.xlsx)',IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
 const t=(k,v)=>{let s=(TX[opt.lang]||TX.id)[k]??TX.id[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],DAY_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fmtD=s=>{const d=pd(s);if(!d)return '';return opt.lang==='en'?`${pad(d.getDate())} ${MON_EN[d.getMonth()]} ${d.getFullYear()}`:fmtShort(s)};
@@ -66,6 +66,7 @@ function applyLang(){
 }
 
 /* ---------- umum ---------- */
+window.T_FRAMESET=()=>t('frameset');
 const today=()=>ymd(new Date());
 const allNotes=()=>Object.values(notes);
 const daysBefore=(s,k)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()-k);return ymd(d)};
