@@ -79,6 +79,11 @@ main{flex:1;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
 .stat .lbl2{font-size:13px;font-weight:700;color:var(--mute)}
 .stat .big{font-size:32px;font-weight:800;line-height:1.1}
 .srow{display:flex;justify-content:space-between;align-items:center;background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:13px}
+a.srow{text-decoration:none;color:inherit;transition:background .12s}a.srow:hover{background:#e7eaf0}a.srow i{font-style:normal;color:var(--mute);margin-left:4px}
+.stat a.top{text-decoration:none;color:inherit}.stat a.top:hover .big{color:var(--acc)}
+#d-tabs button{white-space:nowrap;padding:0 16px;flex:none}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dbar select{width:auto}.dl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:600}.dl input{width:auto}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-weight:600;font-size:14px;text-decoration:none;color:var(--acc)}a.btn:hover{background:var(--field)}
 .srow span{color:var(--mute);font-weight:600}.srow b{font-variant-numeric:tabular-nums}
 .go{padding:22px;display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink)}
 .go .ic{width:52px;height:52px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
@@ -126,6 +131,7 @@ main{flex:1;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
     <a href="#home" data-v="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav_home">Beranda</span></a>
     <a href="#print" data-v="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span>Print</span></a>
     <a href="#track" data-v="track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Track</span></a>
+    <a href="#data" data-v="data"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-t="nav_data">Data</span></a>
     <a href="#settings" data-v="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-t="nav_settings">Pengaturan</span></a>
   </nav>
   <div class="lang"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Language</span>
@@ -209,6 +215,22 @@ main{flex:1;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
   <p class="hint" data-t="send_note">Status tidak ikut disalin atau dikirim. Yang dipakai hanya kolom yang sama dengan REPORT KOL.</p>
 </section>
 
+<section id="view-data" class="view">
+  <h1 class="ptitle" data-t="nav_data">Data</h1>
+  <div class="card pad box">
+    <div class="seg" id="d-tabs" style="align-self:flex-start;flex-wrap:nowrap"><button type="button" data-tab="nota" data-t="d_nota">Nota</button><button type="button" data-tab="resi" data-t="d_resi">Resi</button><button type="button" data-tab="links" data-t="d_links">Riwayat cetak</button></div>
+    <div class="dbar">
+      <select id="x-type" aria-label="Jenis"></select><select id="x-st" aria-label="Status"></select>
+      <label class="dl"><span data-t="d_from">Dari</span> <input type="date" id="x-from"></label><label class="dl"><span data-t="d_to">Sampai</span> <input type="date" id="x-to"></label>
+      <input type="search" id="x-q" data-tp="d_q" placeholder="Cari…" style="flex:1 1 220px;width:auto">
+      <button type="button" id="d-reset" class="sm" data-t="d_reset">Reset</button>
+    </div>
+    <span class="hint" id="d-count"></span>
+    <div class="scroll"><table class="t" style="min-width:820px"><thead id="d-head"></thead><tbody id="d-rows"></tbody></table></div>
+    <button type="button" id="d-more" class="sm" style="align-self:flex-start;display:none"></button>
+  </div>
+</section>
+
 <section id="view-settings" class="view">
   <div><div class="crumb"><span data-t="nav_home">Beranda</span> / <span data-t="nav_settings">Pengaturan</span></div><h1 class="ptitle" data-t="nav_settings">Pengaturan</h1></div>
   <div style="display:flex;flex-direction:column;gap:16px;max-width:920px">
@@ -231,6 +253,7 @@ main{flex:1;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
       <span id="gs-st" class="hint"></span>
     </section>
     <section class="card pad box"><h2 data-t="s_data">Data tersimpan</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" id="v-notes" href="#data?tab=nota"></a><a class="btn" id="v-resi" href="#data?tab=resi"></a><a class="btn" id="v-links" href="#data?tab=links"></a></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="del-notes"></button><button type="button" id="del-resi"></button><button type="button" id="del-links"></button></div>
       <span class="hint" data-t="s_data_note">Data hanya tersimpan di browser komputer ini.</span>
     </section>

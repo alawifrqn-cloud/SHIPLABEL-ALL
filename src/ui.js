@@ -33,6 +33,7 @@ id:{nav_home:'Beranda',nav_settings:'Pengaturan',pending:'Kiriman pending',pendi
  conn:'● Terhubung ke Web App',notconn:'Belum terhubung. Atur alamat Web App di Pengaturan.',sending:'Mengirim…',sent:'Terkirim ke tab {s}: {a} baris baru, {u} resi diisi.',send_fail:'Gagal kirim: ',need_url:'Isi dulu alamat Web App (…/exec) di Pengaturan',sent_toast:'Terkirim ke REPORT KOL',last_send:'Terakhir kirim {d}: {a} baris baru, {u} resi diisi.',
  del_notes:'Hapus nota tersimpan ({n})',del_resi:'Hapus resi tersimpan ({n})',del_links:'Hapus riwayat cetak ({n})',sure:'Yakin? Klik lagi',saved:'Tersimpan',test_ok:'✓ Terhubung ke REPORT KOL',test_fail:'Tidak bisa terhubung: ',testing:'Mengecek…',deleted:'Dihapus',
  f_unknown:'{f}: format tidak dikenali',f_resi_moved:'{f}: file resi, dipindah ke Track ({n} resi)',f_nota_moved:'{f}: file {t}, disimpan sebagai nota',f_resi:'✓ {n} resi',f_nota:'✓ {t} · {n} nota',range_moved:'Rentang tanggal disesuaikan dengan isi file',
+ nav_data:'Data',d_nota:'Nota',d_resi:'Resi',d_links:'Riwayat cetak',d_all_type:'Semua jenis',d_all_st:'Semua status',d_q:'Cari nama, no nota, resi…',d_reset:'Reset',d_count:'{n} baris',d_empty:'Tidak ada data yang cocok.',d_from:'Dari',d_to:'Sampai',not_printed:'Belum dicetak',c_items:'Barang',c_name:'Nama',c_price:'Harga',c_used:'Dipakai di nota',c_printed_at:'Tanggal cetak',unused:'Belum terpakai',view_notes:'Lihat nota ({n})',view_resi:'Lihat resi ({n})',view_links:'Lihat riwayat cetak ({n})',open_note:'Buka',
  IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
 en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_sub:'No tracking no. yet, last 7 days',more:'Show all ({n})',less:'Show less',c_type:'Type',c_nota:'Note no.',c_date:'Date',c_resi:'Tracking',c_action:'Action',go_print:'Start printing',go_track:'Update tracking',
  print_title:'Print labels',paste_ph:'Paste the address chat here',clear:'Clear',drop_nota:'Drop TS / IO / SI files',drop_hint:'Drop .xls / .xlsx files here, or',range:'Note date',r_today:'Today',r_yest:'Yesterday',r_7d:'Last 7 days',r_30d:'Last 30 days',r_month:'This month',r_lastmonth:'Last month',r_custom:'Custom range',r_fullmonth:'Whole month',
@@ -50,6 +51,7 @@ en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_
  conn:'● Connected to Web App',notconn:'Not connected. Set the Web App address in Settings.',sending:'Sending…',sent:'Sent to tab {s}: {a} new rows, {u} tracking nos. filled.',send_fail:'Send failed: ',need_url:'Set the Web App address (…/exec) in Settings first',sent_toast:'Sent to REPORT KOL',last_send:'Last sent {d}: {a} new rows, {u} tracking nos. filled.',
  del_notes:'Delete saved notes ({n})',del_resi:'Delete saved tracking nos. ({n})',del_links:'Delete print history ({n})',sure:'Sure? Click again',saved:'Saved',test_ok:'✓ Connected to REPORT KOL',test_fail:'Cannot connect: ',testing:'Checking…',deleted:'Deleted',
  f_unknown:'{f}: unknown format',f_resi_moved:'{f}: tracking file, moved to Track ({n})',f_nota_moved:'{f}: {t} file, saved as notes',f_resi:'✓ {n} tracking nos.',f_nota:'✓ {t} · {n} notes',range_moved:'Date range adjusted to the files',
+ nav_data:'Data',d_nota:'Notes',d_resi:'Tracking',d_links:'Print history',d_all_type:'All types',d_all_st:'All statuses',d_q:'Search name, note no., tracking…',d_reset:'Reset',d_count:'{n} rows',d_empty:'No matching data.',d_from:'From',d_to:'To',not_printed:'Not printed',c_items:'Items',c_name:'Name',c_price:'Price',c_used:'Used on note',c_printed_at:'Printed on',unused:'Unused',view_notes:'View notes ({n})',view_resi:'View tracking nos. ({n})',view_links:'View print history ({n})',open_note:'Open',
  IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
 const t=(k,v)=>{let s=(TX[opt.lang]||TX.id)[k]??TX.id[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],DAY_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -69,6 +71,13 @@ const allNotes=()=>Object.values(notes);
 const daysBefore=(s,k)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()-k);return ymd(d)};
 function latest(){let m='';for(const n of allNotes())if(n.date>m)m=n.date;return m}
 const printedMap=()=>new Map(links.map(l=>[l.no,l.at]));
+function resAll(){const all=allNotes();const lim=daysBefore(latest()||today(),30);
+  const win=all.filter(n=>n.date>=lim),old=all.filter(n=>n.date<lim);
+  const a=assign(win);const used=new Set(Object.values(a.res).map(m=>m.resi.resi));
+  const b=old.length?assign(old,used):{res:{}};const res=Object.assign({},b.res,a.res);
+  const usedAll=new Set(Object.values(res).map(m=>m.resi.resi));const byResi={};for(const [no,m] of Object.entries(res))byResi[m.resi.resi]=no;
+  return {res,byResi,free:Object.values(resi).filter(r=>!usedAll.has(r.resi))}}
+const dataLink=o=>'#data?'+Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 async function handleFiles(files,want){
   const msgs=[];const dates=[];
   for(const f of files){
@@ -226,7 +235,7 @@ function trackData(){
 function renderTrack(){
   const ms=months();const cur=$('#month').value;
   $('#month').innerHTML=ms.map(m=>`<option value="${m}">${esc(monName(m))}</option>`).join('')||'<option value="">—</option>';
-  if(ms.includes(cur))$('#month').value=cur;
+  if(wantMonth&&ms.includes(wantMonth)){$('#month').value=wantMonth;wantMonth=''}else if(ms.includes(cur))$('#month').value=cur;
   $('#range').value=opt.range||'7';
   const nR=Object.keys(resi).length;$('#resi-st').innerHTML=nR?`<span class="ok">${esc(t('f_resi',{n:nR}))}</span>`:'';
   TR=trackData();const {rows,free}=TR;
@@ -283,10 +292,12 @@ function renderHome(){
   if(!target){let m='';for(const n of all)if(n.date<td&&n.date>m)m=n.date;target=m||latest()}
   $('#h-title').textContent=target===yest?t('h_yest'):t('h_last');$('#h-date').textContent=target?fmtDay(target):'';
   const anchor=latest();const win=all.filter(n=>n.date>=daysBefore(anchor||td,30));
-  const {res}=assign(win);const printed=printedMap();
+  const {res}=resAll();const printed=printedMap();
   $('#h-stats').innerHTML=['IO','TS','SI'].map(ty=>{const ns=all.filter(n=>n.type===ty&&n.date===target);const wr=ns.filter(n=>res[n.no]).length;const pr=ns.filter(n=>printed.has(n.no)).length;const [col,path]=TYPEC[ty];
-    return `<div class="card stat"><div class="top"><span class="ic" style="background:${col}1a;color:${col}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></span><div><div class="lbl2">${ty} · ${esc(t(ty))}</div><div class="big">${ns.length}</div></div></div>
-    <div style="display:flex;flex-direction:column;gap:6px"><div class="srow"><span>${esc(t('with_resi'))}</span><b style="color:var(--ok)">${wr}</b></div><div class="srow"><span>${esc(t('no_resi'))}</span><b style="color:${ns.length-wr?'var(--y)':'var(--ink)'}">${ns.length-wr}</b></div><div class="srow"><span>${esc(t('printed'))}</span><b>${pr}</b></div></div></div>`}).join('');
+    const L=st=>dataLink({tab:'nota',type:ty,st,from:target,to:target});
+    const row=(st,lbl,v,c)=>`<a class="srow" href="${L(st)}"><span>${esc(t(lbl))}</span><b style="color:${c}">${v} <i aria-hidden="true">›</i></b></a>`;
+    return `<div class="card stat"><a class="top" href="${L('')}"><span class="ic" style="background:${col}1a;color:${col}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></span><div><div class="lbl2">${ty} · ${esc(t(ty))}</div><div class="big">${ns.length}</div></div></a>
+    <div style="display:flex;flex-direction:column;gap:6px">${row('resi','with_resi',wr,'var(--ok)')}${row('noresi','no_resi',ns.length-wr,ns.length-wr?'var(--y)':'var(--ink)')}${row('printed','printed',pr,'var(--ink)')}${row('notprinted','not_printed',ns.length-pr,ns.length-pr?'var(--r)':'var(--ink)')}</div></div>`}).join('');
   const from=daysBefore(anchor||td,6);
   const pend=win.filter(n=>n.date>=from&&/KOL/i.test(n.remark)&&!res[n.no]).sort((a,b)=>a.date===b.date?(a.no<b.no?1:-1):(a.date<b.date?1:-1));
   $('#p-count').textContent=pend.length?t('p_count',{n:pend.length}):'';
@@ -294,7 +305,7 @@ function renderHome(){
   const pill=(txt,c)=>`<span class="st ${c}">${esc(txt)}</span>`;
   $('#p-rows').innerHTML=!all.length?`<tr><td colspan="7" class="hint" style="padding:18px 10px">${esc(t('p_empty'))}</td></tr>`:!pend.length?`<tr><td colspan="7" class="hint" style="padding:18px 10px">${esc(t('p_none'))}</td></tr>`:
     pend.slice(0,showAllPend?200:10).map(n=>{const pr=printed.has(n.no),r=res[n.no];const col=TYPEC[n.type][0];
-      return `<tr><td><b style="color:${col};font-size:12px">${n.type}</b></td><th scope="row" style="font-variant-numeric:tabular-nums">${esc(n.no)}</th><td>${esc(cands(n.remark).map(c=>c.s).join(' / ')||n.remark)}</td><td style="white-space:nowrap">${esc(fmtD(n.date))}</td><td>${pr?pill(t('lab_printed'),'g'):pill(t('lab_not'),'r')}</td><td>${r?`<span style="font-variant-numeric:tabular-nums;font-size:13px">${esc(r.resi.resi)}</span>`:pill(t('resi_none'),'y')}</td><td style="text-align:right"><a href="${!pr?'#print':'#track'}" style="font-weight:600;text-decoration:none;white-space:nowrap">${esc(!pr?t('act_print'):t('act_track'))} →</a></td></tr>`}).join('');
+      return `<tr><td><b style="color:${col};font-size:12px">${n.type}</b></td><th scope="row" style="font-variant-numeric:tabular-nums">${esc(n.no)}</th><td>${esc(cands(n.remark).map(c=>c.s).join(' / ')||n.remark)}</td><td style="white-space:nowrap">${esc(fmtD(n.date))}</td><td>${pr?pill(t('lab_printed'),'g'):pill(t('lab_not'),'r')}</td><td>${r?`<span style="font-variant-numeric:tabular-nums;font-size:13px">${esc(r.resi.resi)}</span>`:pill(t('resi_none'),'y')}</td><td style="text-align:right"><a href="${!pr?'#print?date='+n.date:'#track?month='+n.date.slice(0,7)}" style="font-weight:600;text-decoration:none;white-space:nowrap">${esc(!pr?t('act_print'):t('act_track'))} →</a></td></tr>`}).join('');
 }
 
 $('#p-more').onclick=()=>{showAllPend=!showAllPend;renderHome()};
@@ -306,6 +317,7 @@ function renderSettings(){
   const pd2=opt.paperDef||'a5';$('#s-a5').classList.toggle('on',pd2==='a5');$('#s-th').classList.toggle('on',pd2==='th');
   $('#gs-url').value=ls.get('sl_gs','');const last=ls.get('sl_lastsend',null);
   $('#gs-st').innerHTML=ls.get('sl_gs','')?`<span class="ok">${esc(t('conn'))}</span>${last?' · '+esc(t('last_send',{d:fmtD(last.at.slice(0,10))+' '+last.at.slice(11,16),a:last.added,u:last.updated})):''}`:'';
+  $('#v-notes').textContent=t('view_notes',{n:Object.keys(notes).length});$('#v-resi').textContent=t('view_resi',{n:Object.keys(resi).length});$('#v-links').textContent=t('view_links',{n:links.length});
   $('#del-notes').textContent=t('del_notes',{n:Object.keys(notes).length});$('#del-resi').textContent=t('del_resi',{n:Object.keys(resi).length});$('#del-links').textContent=t('del_links',{n:links.length});
   sample();
 }
@@ -325,15 +337,70 @@ twoClick('#del-notes',()=>{notes={};meta={};ls.set('sl_notes',notes);ls.set('sl_
 twoClick('#del-resi',()=>{resi={};manual={};ls.set('sl_resi',resi);ls.set('sl_manual',manual)});
 twoClick('#del-links',()=>{links=[];ls.set('sl_links',links)});
 
+
+/* ---------- DATA ---------- */
+let dv={tab:'nota',type:'',st:'',from:'',to:'',q:''};let dvAll=false;
+function renderData(){
+  document.querySelectorAll('#d-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===dv.tab));
+  $('#x-type').innerHTML=[['',t('d_all_type')],['IO','IO · '+t('IO')],['TS','TS · '+t('TS')],['SI','SI · '+t('SI')]].map(([v,l])=>`<option value="${v}"${v===dv.type?' selected':''}>${esc(l)}</option>`).join('');
+  $('#x-st').innerHTML=[['',t('d_all_st')],['resi',t('with_resi')],['noresi',t('no_resi')],['printed',t('lab_printed')],['notprinted',t('not_printed')]].map(([v,l])=>`<option value="${v}"${v===dv.st?' selected':''}>${esc(l)}</option>`).join('');
+  $('#x-type').style.display=$('#x-st').style.display=dv.tab==='nota'?'':'none';
+  $('#x-from').value=dv.from;$('#x-to').value=dv.to;$('#x-q').value=dv.q;
+  const {res,byResi}=resAll();const printed=printedMap();const q=dv.q.trim().toLowerCase();
+  const inD=d=>(!dv.from||d>=dv.from)&&(!dv.to||d<=dv.to);
+  const pill=(txt,c)=>`<span class="st ${c}">${esc(txt)}</span>`;
+  const desc=(a,b)=>a<b?1:a>b?-1:0;
+  let head,rows;
+  if(dv.tab==='nota'){
+    head=[t('c_type'),t('c_nota'),t('c_date'),'KOL',t('c_items'),'Label',t('c_resi'),''];
+    let L=allNotes().filter(n=>(!dv.type||n.type===dv.type)&&inD(n.date));
+    if(dv.st==='resi')L=L.filter(n=>res[n.no]);if(dv.st==='noresi')L=L.filter(n=>!res[n.no]);
+    if(dv.st==='printed')L=L.filter(n=>printed.has(n.no));if(dv.st==='notprinted')L=L.filter(n=>!printed.has(n.no));
+    if(q)L=L.filter(n=>[n.no,n.remark,n.ref,res[n.no]&&res[n.no].resi.resi,res[n.no]&&res[n.no].resi.nama,...(n.items||[]).map(i=>i.name)].join(' ').toLowerCase().includes(q));
+    L.sort((a,b)=>desc(a.date,b.date)||desc(a.no,b.no));
+    rows=L.map(n=>{const pr=printed.get(n.no),r=res[n.no];const col=TYPEC[n.type][0];const it=n.items||[];
+      const act=!pr?`<a href="#print?date=${n.date}">${esc(t('act_print'))} →</a>`:!r?`<a href="#track?month=${n.date.slice(0,7)}">${esc(t('act_track'))} →</a>`:'';
+      return `<tr><td><b style="color:${col};font-size:12px">${n.type}</b></td><th scope="row" style="font-variant-numeric:tabular-nums;white-space:nowrap">${esc(n.no)}</th><td style="white-space:nowrap">${esc(fmtD(n.date))}</td><td>${esc(n.remark||'')}</td><td title="${esc(it.map(i=>i.qty+'× '+i.name).join('\n'))}">${it.length?esc(it[0].name)+(it.length>1?` <span class="hint">+${it.length-1}</span>`:''):'<span class="hint">—</span>'}</td><td>${pr?pill(t('lab_printed'),'g')+`<div class="hint" style="font-size:12px">${esc(fmtD(pr))}</div>`:pill(t('lab_not'),'r')}</td><td>${r?`<span style="font-variant-numeric:tabular-nums">${esc(r.resi.resi)}</span>`:pill(t('resi_none'),'y')}</td><td style="text-align:right;white-space:nowrap;font-weight:600">${act}</td></tr>`});
+  }else if(dv.tab==='resi'){
+    head=[t('c_resi'),t('c_name'),t('c_date'),t('c_price'),t('c_used')];
+    let L=Object.values(resi).filter(r=>inD(r.date||''));
+    if(q)L=L.filter(r=>[r.resi,r.nama,byResi[r.resi]].join(' ').toLowerCase().includes(q));
+    L.sort((a,b)=>desc(a.date||'',b.date||'')||desc(a.resi,b.resi));
+    rows=L.map(r=>{const no=byResi[r.resi];return `<tr><th scope="row" style="font-variant-numeric:tabular-nums">${esc(r.resi)}</th><td>${esc(r.nama||'')}</td><td style="white-space:nowrap">${esc(fmtD(r.date||''))}</td><td style="font-variant-numeric:tabular-nums">${r.harga?esc(rp(num(r.harga))):''}</td><td>${no?`<a href="${dataLink({tab:'nota',q:no})}">${esc(no)}</a>`:pill(t('unused'),'n')}</td></tr>`});
+  }else{
+    head=[t('c_printed_at'),t('c_name'),t('c_nota'),t('c_resi')];
+    let L=links.map((l,i)=>Object.assign({i},l)).filter(l=>inD(l.at||''));
+    if(q)L=L.filter(l=>[l.nama,l.no].join(' ').toLowerCase().includes(q));
+    L.sort((a,b)=>desc(a.at||'',b.at||'')||b.i-a.i);
+    rows=L.map(l=>{const r=res[l.no];return `<tr><td style="white-space:nowrap">${esc(fmtD(l.at||''))}</td><th scope="row">${esc(l.nama||'')}</th><td><a href="${dataLink({tab:'nota',q:l.no})}" style="font-variant-numeric:tabular-nums">${esc(l.no)}</a></td><td>${r?esc(r.resi.resi):pill(t('resi_none'),'y')}</td></tr>`});
+  }
+  $('#d-head').innerHTML='<tr>'+head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')+'</tr>';
+  $('#d-count').textContent=t('d_count',{n:rows.length});
+  $('#d-rows').innerHTML=rows.length?rows.slice(0,dvAll?5000:100).join(''):`<tr><td colspan="${head.length}" class="hint" style="padding:18px 10px">${esc(t('d_empty'))}</td></tr>`;
+  $('#d-more').style.display=rows.length>100?'':'none';$('#d-more').textContent=dvAll?t('less'):t('more',{n:rows.length});
+}
+const dvSet=o=>{Object.assign(dv,o);dvAll=false;history.replaceState(null,'',dataLink(dv));renderData()};
+document.querySelectorAll('#d-tabs button').forEach(b=>b.onclick=()=>dvSet({tab:b.dataset.tab}));
+$('#x-type').onchange=e=>dvSet({type:e.target.value});$('#x-st').onchange=e=>dvSet({st:e.target.value});
+$('#x-from').onchange=e=>dvSet({from:e.target.value});$('#x-to').onchange=e=>dvSet({to:e.target.value});
+$('#x-q').oninput=e=>{dv.q=e.target.value;dvAll=false;history.replaceState(null,'',dataLink(dv));renderData();$('#x-q').focus()};
+$('#d-reset').onclick=()=>dvSet({type:'',st:'',from:'',to:'',q:''});
+$('#d-more').onclick=()=>{dvAll=!dvAll;renderData()};
+
 /* ---------- navigasi ---------- */
-let view='home';
+let view='home';let wantMonth='';
 function render(){
   applyLang();
-  ['home','print','track','settings'].forEach(v=>$('#view-'+v).classList.toggle('show',v===view));
+  ['home','print','track','data','settings'].forEach(v=>$('#view-'+v).classList.toggle('show',v===view));
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
-  if(view==='home')renderHome();if(view==='print')renderPrint();if(view==='track')renderTrack();if(view==='settings')renderSettings();
+  if(view==='home')renderHome();if(view==='print')renderPrint();if(view==='track')renderTrack();if(view==='settings')renderSettings();if(view==='data')renderData();
 }
-function route(){const h=location.hash.replace('#','');view=['home','print','track','settings'].includes(h)?h:'home';render();window.scrollTo(0,0)}
+function route(){const [h,qs]=location.hash.replace('#','').split('?');const P=new URLSearchParams(qs||'');
+  view=['home','print','track','data','settings'].includes(h)?h:'home';
+  if(view==='data'){dv={tab:P.get('tab')||'nota',type:P.get('type')||'',st:P.get('st')||'',from:P.get('from')||'',to:P.get('to')||'',q:P.get('q')||''};dvAll=false}
+  if(view==='print'&&P.get('date')){opt.preset='custom';opt.from=opt.to=P.get('date');saveOpt();history.replaceState(null,'','#print')}
+  if(view==='track'&&P.get('month')){wantMonth=P.get('month');opt.range='all';saveOpt();history.replaceState(null,'','#track')}
+  render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{opt.lang=b.dataset.lang;saveOpt();render()});
 function wireDrop(el,input,want){

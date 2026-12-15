@@ -121,10 +121,10 @@ function parseWA(txt){
   return res.filter(p=>p.nama).map(p=>({nama:p.nama,alamat:p.alamat.join(' ').replace(/\s+/g,' ').replace(/\s+,/g,',').trim(),telp:p.telp}));
 }
 function months(){const s=new Set(allNotes().map(n=>n.date.slice(0,7)).filter(Boolean));return [...s].sort().reverse()}
-function assign(list){
-  // resi -> nota, satu lawan satu
-  const R=Object.values(resi);const res={};const usedR=new Set();const usedN=new Set();
-  for(const [no,r] of Object.entries(manual)){if(r&&resi[r]){res[no]={resi:resi[r],why:'manual'};usedR.add(r)}usedN.add(no)}
+function assign(list,pre){
+  // resi -> nota, satu lawan satu (pre = resi yang sudah dipakai)
+  const R=Object.values(resi);const res={};const usedR=new Set(pre||[]);const usedN=new Set();
+  for(const [no,r] of Object.entries(manual)){if(r&&resi[r]&&!(pre&&pre.has(r))){res[no]={resi:resi[r],why:'manual'};usedR.add(r)}usedN.add(no)}
   const pairs=[];
   for(const n of list){if(usedN.has(n.no))continue;
     const ln=links.filter(l=>l.no===n.no);
