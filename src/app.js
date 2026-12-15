@@ -171,8 +171,6 @@ function buildPreview(){
   addr.forEach((a,i)=>{const p=got[i];const n=p?notes[p.no]:null;
     const st=pick[a.nama]==='__none'?'free':!n?'none':(p.v>=SURE?'ok':'maybe');
     rows.push({key:'a:'+a.nama,a,n,status:st})});
-  const recent=pool.filter(n=>!used.has(n.no)&&/^KOL/i.test(n.remark)).sort((x,y)=>x.no<y.no?-1:1);
-  for(const n of recent)rows.push({key:'n:'+n.no,a:null,n,status:'wait'});
   for(const r of rows){const k=r.key;
     r.items=itemsOv[k]?itemsOv[k].map(x=>({...x})):(r.n?r.n.items.map(x=>({...x})):[]);
     r.auto=r.items.reduce((s,it)=>s+price(it.name)*(Number(it.qty)||1),0);
