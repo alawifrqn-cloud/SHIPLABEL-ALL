@@ -104,6 +104,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
         <h2>Drop file TS / IO / SI</h2>
         <div class="drop" id="drop-nota"><span class="hint">Drop file .xls / .xlsx di sini, atau</span><label class="filebtn"><input type="file" id="f-nota" accept=".xls,.xlsx,.csv" multiple><span>Browse</span></label></div>
         <span id="nota-st" class="hint"></span>
+        <div id="rng" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px"><span style="font-weight:700">Tanggal nota</span><input type="date" id="d-from" aria-label="Dari tanggal" style="padding:5px;font-size:14px"><span>s/d</span><input type="date" id="d-to" aria-label="Sampai tanggal" style="padding:5px;font-size:14px"></div>
       </div>
     </div>
     <div>
@@ -198,16 +199,28 @@ function cands(remark){
 }
 function bigr(s){const a=[];for(let i=0;i<s.length-1;i++)a.push(s.slice(i,i+2));return a}
 function dice(a,b){if(a===b)return 1;if(a.length<2||b.length<2)return 0;const A=bigr(a),B=bigr(b);const m=new Map();A.forEach(x=>m.set(x,(m.get(x)||0)+1));let n=0;B.forEach(x=>{const c=m.get(x);if(c){n++;m.set(x,c-1)}});return 2*n/(A.length+B.length)}
+function handlesIn(t){const o=[];const s=String(t||'');for(const m of s.matchAll(/@([A-Za-z0-9_.]{3,})/g))o.push(m[1]);for(const w of s.split(/[\s()]+/))if(/[_.]/.test(w)&&/[a-z]/i.test(w)&&w.length>=4)o.push(w.replace(/^@/,''));return o.map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''))}
 function sim(name,c){
   const a=norm(name),b=norm(c.s);if(!a||!b)return 0;
   const A=a.replace(/ /g,''),B=b.replace(/ /g,'');
+  if(c.h){
+    const H=c.s.toLowerCase().replace(/[^a-z0-9]/g,''),HL=B;
+    if(handlesIn(name).includes(H))return 1;
+    if(A===HL)return 1;
+    const toks=a.split(' ').filter(t=>t.length>=3);const hit=toks.filter(t=>HL.includes(t));
+    let v=0;
+    if(hit.length>=2)v=0.93;else if(hit.some(t=>t.length>=5))v=0.88;else if(hit.some(t=>t.length===4))v=0.82;
+    if(A.length>=4&&HL.length>=4&&(HL.startsWith(A)||A.startsWith(HL)))v=Math.max(v,0.86);
+    return Math.max(v,dice(A,HL)*0.9);
+  }
   if(A===B)return 1;
-  if(c.h){if(A.length>=4&&B.length>=4&&(B.startsWith(A)||A.startsWith(B)))return 0.86;return dice(A,B)*0.9}
   const ta=a.split(' '),tb=b.split(' ');const [s,l]=ta.length<=tb.length?[ta,tb]:[tb,ta];
   if(s.length>=2&&s.every(t=>l.includes(t)))return 0.92;
   return dice(A,B);
 }
-function bestSim(name,remark){let best=0,via='';for(const c of cands(remark)){const v=sim(name,c);if(v>best){best=v;via=c.h&&v<1?'ig':''}}return {v:best,via}}
+let FQ=null,FQn=-1;
+function freq(){const n=Object.keys(notes).length;if(FQ&&FQn===n)return FQ;FQ=new Map();FQn=n;for(const x of Object.values(notes))for(const c of cands(x.remark))if(!c.h){const k=norm(c.s);FQ.set(k,(FQ.get(k)||0)+1)}return FQ}
+function bestSim(name,remark){let best=0,via='';const f=freq();for(const c of cands(remark)){let v=sim(name,c);if(!c.h&&(f.get(norm(c.s))||0)>=3)v=Math.min(v,0.8);if(v>best){best=v;via=c.h&&v<1?'ig':''}}return {v:best,via}}
 const SURE=0.9,MAYBE=0.78;
 
 /* ---------- penyimpanan ---------- */
@@ -261,7 +274,7 @@ function parseFile(rows){
   return {type:d.type,rows:out};
 }
 async function handleFiles(files,want){
-  const msgs=[];
+  const msgs=[];const lastBy=[];
   for(const f of files){
     try{
       const res=parseFile(await readRows(f));
@@ -269,9 +282,10 @@ async function handleFiles(files,want){
       if(want==='nota'&&res.type==='RESI'){addResi(res.rows,f.name);msgs.push(`${f.name}: file resi, dipindah ke Track (${res.rows.length} resi)`);continue}
       if(want==='resi'&&res.type!=='RESI'){addNotes(res,f.name);msgs.push(`${f.name}: file ${res.type}, disimpan sebagai nota`);continue}
       if(res.type==='RESI'){addResi(res.rows,f.name);msgs.push(`✓ ${res.rows.length} resi`)}
-      else{addNotes(res,f.name);msgs.push(`✓ ${res.type} · ${res.rows.length} nota`)}
+      else{addNotes(res,f.name);msgs.push(`✓ ${res.type} · ${res.rows.length} nota`);const ds=res.rows.map(n=>n.date).filter(Boolean).sort();if(ds.length)lastBy.push(ds[ds.length-1])}
     }catch(e){msgs.push(`${f.name}: ${e.message}`)}
   }
+  if(lastBy.length){lastBy.sort();opt.from=lastBy[0];opt.to=lastBy[lastBy.length-1];ls.set('sl_opt',opt)}
   renderAll();toast(msgs.join(' · '));
 }
 function addNotes(res,file){for(const n of res.rows)notes[n.no]=n;meta[res.type]={file,at:ymd(new Date()),n:res.rows.length};ls.set('sl_notes',notes);ls.set('sl_meta',meta)}
@@ -293,32 +307,33 @@ function parseWA(txt){
 
 /* ---------- PRINT ---------- */
 const allNotes=()=>Object.values(notes);
+const inRange=n=>(!opt.from||n.date>=opt.from)&&(!opt.to||n.date<=opt.to);
 function latest(){let m='';for(const n of allNotes())if(n.date>m)m=n.date;return m}
 const daysBefore=(s,k)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()-k);return ymd(d)};
 function buildPreview(){
-  const addr=parseWA($('#wa').value);const top=latest();
-  const printed=new Set(links.map(l=>l.no));const fresh=top?daysBefore(top,3):'';
-  const pool=allNotes().filter(n=>!printed.has(n.no)&&(!top||n.date>=daysBefore(top,30)));
+  const addr=parseWA($('#wa').value);
+  const printed=new Set(links.map(l=>l.no));
+  const pool=allNotes().filter(n=>!printed.has(n.no)&&inRange(n));
   const used=new Set();const rows=[];
   // pasangan terbaik dulu supaya satu nota tidak dipakai dua alamat
   const pairs=[];
   addr.forEach((a,i)=>{const pk=pick[a.nama];
     if(pk==='__none')return;
     if(pk&&notes[pk]){pairs.push({i,no:pk,v:3});return}
-    for(const n of pool){const s=bestSim(a.nama,n.remark);const v=s.v-(n.date<fresh?0.1:0);if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
+    for(const n of pool){const v=bestSim(a.nama,n.remark).v;if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
   pairs.sort((x,y)=>y.v-x.v);const got={};
   for(const p of pairs){if(got[p.i]!=null||used.has(p.no))continue;got[p.i]=p;used.add(p.no)}
   addr.forEach((a,i)=>{const p=got[i];const n=p?notes[p.no]:null;
     const st=pick[a.nama]==='__none'?'free':!n?'none':(p.v>=SURE?'ok':'maybe');
     rows.push({key:'a:'+a.nama,a,n,status:st})});
-  const recent=allNotes().filter(n=>!used.has(n.no)&&!printed.has(n.no)&&top&&n.date>=daysBefore(top,2)&&/^KOL/i.test(n.remark)).sort((x,y)=>x.no<y.no?-1:1);
+  const recent=pool.filter(n=>!used.has(n.no)&&/^KOL/i.test(n.remark)).sort((x,y)=>x.no<y.no?-1:1);
   for(const n of recent)rows.push({key:'n:'+n.no,a:null,n,status:'wait'});
   for(const r of rows){const k=r.key;
     r.items=itemsOv[k]?itemsOv[k].map(x=>({...x})):(r.n?r.n.items.map(x=>({...x})):[]);
     r.auto=r.items.reduce((s,it)=>s+price(it.name)*(Number(it.qty)||1),0);
     r.ins=insOv[k]!=null?insOv[k]:r.auto;
     r.print=!!r.a&&(skip[k]==null?r.status!=='none':!skip[k])}
-  const free=pool.filter(n=>!used.has(n.no)&&/KOL/i.test(n.remark)).sort((a,b)=>a.date<b.date?1:-1).slice(0,150);
+  const free=pool.filter(n=>!used.has(n.no)).sort((a,b)=>a.date===b.date?(a.no<b.no?1:-1):(a.date<b.date?1:-1)).slice(0,250);
   return {rows,addr,free};
 }
 let PV={rows:[]};
@@ -329,7 +344,9 @@ function renderPrint(){
   const nA=rows.filter(r=>r.status==='ok').length;
   $('#wa-st').innerHTML=addr.length?`<span class="ok">✓ ${nA}</span> <span class="hint">dari ${addr.length} alamat</span>`:'';
   const m=['TS','IO','SI'].filter(t=>meta[t]);
-  $('#nota-st').innerHTML=m.length?`<span class="ok">✓ ${m.join(' · ')}</span> <span class="hint">${Object.keys(notes).length} nota tersimpan</span>`:'';
+  const cnt={TS:0,IO:0,SI:0};for(const n of allNotes())if(inRange(n))cnt[n.type]++;
+  $('#nota-st').innerHTML=m.length?`<span class="ok">✓ ${['TS','IO','SI'].map(t=>meta[t]?t+' '+cnt[t]:'').filter(Boolean).join(' · ')}</span> <span class="hint">nota dalam rentang</span>`:'';
+  $('#rng').style.display=m.length?'flex':'none';$('#d-from').value=opt.from||'';$('#d-to').value=opt.to||'';
   const tb=$('#pv');
   if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="hint" style="padding:16px 8px">Paste alamat dan drop file TS / IO / SI untuk mulai.</td></tr>`}
   else tb.innerHTML=rows.map((r,i)=>{const [c,t]=ST[r.status];
@@ -337,6 +354,7 @@ function renderPrint(){
     let notaCell,barang;
     if(r.a){
       notaCell=`<select data-i="${i}" class="pk" aria-label="Nota untuk ${esc(r.a.nama)}" style="width:100%">${r.n?'':'<option value="">Pilih nota…</option>'}${r.n?optNote(r.n,true):''}<option value="__none"${r.status==='free'?' selected':''}>Tanpa nota</option>${PV.free.map(n=>optNote(n,false)).join('')}</select>${r.n?`<div class="sub">${esc(r.n.no)}</div>`:''}`;
+      if(!r.items.length)r.items.push({name:'',qty:1});
       barang=r.items.map((it,j)=>{const h=price(it.name);return `<div class="it"><input list="dl-barang" class="bi" data-i="${i}" data-j="${j}" value="${esc(it.name)}" aria-label="Nama barang" placeholder="Ketik nama barang"><input class="bq" type="number" min="1" data-i="${i}" data-j="${j}" value="${esc(it.qty||1)}" aria-label="Jumlah"><button type="button" class="sm bx" data-i="${i}" data-j="${j}" aria-label="Hapus barang">×</button></div><div class="sub" style="margin:-2px 0 6px">${it.name?(h?'SRP Rp '+rp(h):'<span class="err">harga belum ada, isi asuransi manual</span>'):''}</div>`}).join('')+`<button type="button" class="sm ba" data-i="${i}">+ barang</button>`;
     }else{
       notaCell=`${esc(r.n.no)}<div class="sub">${esc(fmtShort(r.n.date))}</div>`;
@@ -383,6 +401,7 @@ $('#pv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.classList.contains('ba')){r.items.push({name:'',qty:1});itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);if(skip[r.key]==null){skip[r.key]=false;ls.set('sl_skip',skip)}renderPrint();const ins=document.querySelectorAll(`.bi[data-i="${t.dataset.i}"]`);ins[ins.length-1]?.focus()}
   if(t.classList.contains('bx')){r.items.splice(+t.dataset.j,1);itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
   if(t.classList.contains('rs-ins')){delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}});
+['d-from','d-to'].forEach(id=>$('#'+id).addEventListener('change',e=>{opt[id==='d-from'?'from':'to']=e.target.value;ls.set('sl_opt',opt);renderPrint()}));
 $('#p-a5').onclick=()=>{opt.paper='a5';ls.set('sl_opt',opt);renderPages()};
 $('#p-th').onclick=()=>{opt.paper='th';ls.set('sl_opt',opt);renderPages()};
 $('#pengirim').value=pengirim;$('#pengirim').addEventListener('input',e=>{pengirim=e.target.value;ls.set('lrd_pengirim',pengirim);renderPages()});
