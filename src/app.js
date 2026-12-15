@@ -322,15 +322,28 @@ $('#month').addEventListener('change',renderTrack);
 $('#range').value=opt.range||'7';$('#range').addEventListener('change',e=>{opt.range=e.target.value;ls.set('sl_opt',opt);renderTrack()});
 $('#gs-url').value=ls.get('sl_gs','');
 $('#gs-save').onclick=()=>{ls.set('sl_gs',$('#gs-url').value.trim());toast('Alamat Google Sheet disimpan')};
+function jsonp(url){return new Promise((ok,no)=>{const cb='__sl'+Date.now()+Math.floor(Math.random()*1e4);const sc=document.createElement('script');const t=setTimeout(()=>{clean();no(new Error('tidak ada jawaban'))},10000);
+  function clean(){clearTimeout(t);delete window[cb];sc.remove()}
+  window[cb]=d=>{clean();ok(d)};sc.onerror=()=>{clean();no(new Error('alamat Web App tidak bisa dibuka'))};sc.src=url+(url.includes('?')?'&':'?')+'cb='+cb+'&_='+Date.now();document.head.appendChild(sc)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 $('#btn-send').onclick=async()=>{
-  const url=ls.get('sl_gs','');if(!/^https:\/\/script\.google\.com\//.test(url)){$('#gs-det').open=true;toast('Isi dulu alamat Web App di Pengaturan Google Sheet');return}
-  const mo=$('#month').value;const [y,mm]=mo.split('-');
-  const payload={sheet:BULAN[mm-1].toUpperCase(),year:y,IO:sheetRows('IO'),TS:sheetRows('TS'),SI:sheetRows('SI')};
-  $('#btn-send').disabled=true;$('#send-info').textContent='Mengirim…';
-  try{const r=await fetch(url,{method:'POST',body:JSON.stringify(payload)});const j=await r.json();
-    if(!j.ok)throw new Error(j.error||'gagal');$('#send-info').textContent=`Terkirim ke tab ${j.sheet}: ${j.added} baris baru, ${j.updated} resi diisi.`;toast('Terkirim ke REPORT KOL')}
-  catch(err){$('#send-info').textContent='Gagal kirim: '+err.message}
-  $('#btn-send').disabled=false;
+  const url=ls.get('sl_gs','');if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){$('#gs-det').open=true;toast('Isi dulu alamat Web App (…/exec) di Pengaturan Google Sheet');return}
+  const mo=$('#month').value;const [y,mm]=mo.split('-');const id=String(Date.now());
+  const payload={id,sheet:BULAN[mm-1].toUpperCase(),year:y,IO:sheetRows('IO'),TS:sheetRows('TS'),SI:sheetRows('SI')};
+  const body=JSON.stringify(payload);const info=$('#send-info');const btn=$('#btn-send');
+  const done=j=>{if(!j.ok)throw new Error(j.error||'gagal');info.textContent=`Terkirim ke tab ${j.sheet}: ${j.added} baris baru, ${j.updated} resi diisi.`;toast('Terkirim ke REPORT KOL')};
+  btn.disabled=true;info.textContent='Mengirim…';
+  try{
+    let j=null;
+    try{const r=await fetch(url,{method:'POST',body});j=await r.json();if(!j||typeof j.ok!=='boolean')j=null}catch(e){j=null}
+    if(!j){
+      await fetch(url,{method:'POST',mode:'no-cors',body}).catch(()=>{});
+      for(let k=0;k<6&&!j;k++){await sleep(1500);const s=await jsonp(url);if(s.last&&s.last.id===id)j=s.last}
+      if(!j)throw new Error('data terkirim tapi belum ada konfirmasi dari sheet. Cek tab '+payload.sheet+'. Kalau kosong, pastikan Web App memakai kode terbaru (Versi baru).');
+    }
+    done(j);
+  }catch(err){info.textContent='Gagal kirim: '+err.message}
+  btn.disabled=false;
 };
 
 /* ---------- umum ---------- */

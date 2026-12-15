@@ -8,18 +8,31 @@
  * - Sudah ada: kolom NO RESI dan EKSPEDISI diisi kalau masih kosong. Isi lain tidak diubah.
  * - Belum ada: ditambahkan di bawah baris terakhir tabelnya.
  */
-function doGet() {
-  return json_({ ok: true, info: 'SHIPLABEL siap. Kirim data dari menu Track.' });
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var last = PropertiesService.getScriptProperties().getProperty('last');
+  var out = { ok: true, info: 'SHIPLABEL siap. Kirim data dari menu Track.', last: last ? JSON.parse(last) : null };
+  if (p.cb && /^[A-Za-z0-9_]+$/.test(p.cb)) {
+    return ContentService.createTextOutput(p.cb + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(out);
+}
+
+function remember_(id, o) {
+  o.id = id || ''; o.at = new Date().toISOString();
+  PropertiesService.getScriptProperties().setProperty('last', JSON.stringify(o));
+  return o;
 }
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  var data = {};
   try {
-    var data = JSON.parse(e.postData.contents);
+    data = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = findSheet_(ss, data.sheet);
-    if (!sh) return json_({ ok: false, error: 'Tab ' + data.sheet + ' tidak ditemukan' });
+    if (!sh) return json_(remember_(data.id, { ok: false, error: 'Tab ' + data.sheet + ' tidak ditemukan' }));
     var blocks = findBlocks_(sh);
     var added = 0, updated = 0;
     ['IO', 'TS', 'SI'].forEach(function (type) {
@@ -30,9 +43,9 @@ function doPost(e) {
       var res = writeBlock_(sh, b, type, rows);
       added += res.added; updated += res.updated;
     });
-    return json_({ ok: true, sheet: sh.getName(), added: added, updated: updated });
+    return json_(remember_(data.id, { ok: true, sheet: sh.getName(), added: added, updated: updated }));
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message || err) });
+    return json_(remember_(data.id, { ok: false, error: String(err && err.message || err) }));
   } finally {
     lock.releaseLock();
   }
