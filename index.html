@@ -349,6 +349,13 @@ async function readRows(f){
   const buf=await f.arrayBuffer();
   const head=new TextDecoder().decode(buf.slice(0,2000));
   if(/Excel Workbook Frameset|<frameset/i.test(head))throw new Error(T_FRAMESET());
+  if(/^\s*</.test(head)&&/<table|<tr/i.test(head+'<tr')){
+    // file .xls dari sistem sebenarnya HTML: baca sendiri tanpa SheetJS
+    const doc=new DOMParser().parseFromString(new TextDecoder().decode(buf),'text/html');
+    let best=null,bn=0;for(const tb of doc.querySelectorAll('table')){const n=tb.querySelectorAll('tr').length;if(n>bn){bn=n;best=tb}}
+    if(best){const rows=[];for(const tr of best.querySelectorAll('tr')){const r=[];for(const c of tr.querySelectorAll('td,th')){r.push(cell(c.textContent));const sp=+c.getAttribute('colspan')||1;for(let i=1;i<sp;i++)r.push('')}rows.push(r)}
+      if(detect(rows))return rows}
+  }
   await loadXLSX();
   const wb=XLSX.read(buf,{type:'array',cellDates:true});
   const ws=wb.Sheets[wb.SheetNames[0]];
