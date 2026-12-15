@@ -4,62 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SHIPLABEL</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23206bc4'/%3E%3Cpath d='M33 12H20a6 6 0 0 0 0 12h8a6 6 0 0 1 0 12H14' fill='none' stroke='%23fff' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 7.5l4.5 4.5-4.5 4.5' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style id="pagesize">@page{size:148mm 210mm;margin:0}</style>
 <style>
-:root{--ink:#111;--mute:#555;--line:#e3e3e3;--soft:#f4f4f4;--red:#e4002b}
+:root{--ink:#1d273b;--mute:#5f6b7d;--line:#e6e8ee;--line2:#cfd4dc;--bg:#f1f3f7;--field:#f8f9fb;--acc:#206bc4;--acc-soft:#e8f0fb;--ok:#1c7a3b;--okb:#e3f4e8;--y:#7a4f00;--yb:#fff4d6;--r:#a1201f;--rb:#fde8e8}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
-h1,h2{margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.2}
 button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-button.on{background:var(--ink);color:#fff}
-button.sm{min-height:34px;font-size:13px;padding:0 10px;border-width:1px}
-input,textarea,select{font-size:15px;border:1px solid #999;background:#fff;padding:8px}
-:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{border-color:#98a2b3}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:#1a5aa6}
+button.sm{min-height:32px;font-size:13px;padding:0 10px;border-radius:6px}
+button:disabled{opacity:.6;cursor:default}
+input,textarea,select{font-size:15px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:8px 10px}
+:focus-visible{outline:3px solid #9cc3f0;outline-offset:1px}
+a{color:var(--acc)}
 .hint{font-size:13px;color:var(--mute);margin:0}
-.ok{color:#14632b;font-weight:700;font-size:13px}
-.err{color:#9a0019;font-weight:700;font-size:13px}
-header{border-top:8px solid var(--ink);padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
-header h1{font-size:30px;font-weight:800;font-stretch:112%;letter-spacing:-.5px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{font-size:15px}
-.view{display:none}.view.show{display:block}
-.split{display:flex;flex-wrap:wrap}
-.main{flex:999 1 560px;padding:24px 32px;display:flex;flex-direction:column;gap:20px}
-.side{flex:1 1 400px;background:var(--soft);border-left:1px solid var(--line);padding:24px 32px;display:flex;flex-direction:column;gap:14px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.main,.side{padding:18px 16px}header{padding:12px 16px}}
-.box{border:2px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}
-.box h2{font-size:16px}
-.drop{border:2px dashed #999;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fafafa}
-.drop.over{border-color:var(--red);background:#fff4f6}
-.filebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--ink);font-weight:700;cursor:pointer;background:#fff;font-size:14px}
+.ok{color:var(--ok);font-weight:700;font-size:13px}
+.err{color:var(--r);font-weight:700;font-size:12px}
+.app{display:flex;min-height:100vh}
+.side{width:236px;flex:none;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:800;font-size:18px;letter-spacing:-.2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:8px;font-weight:500;font-size:15px;color:#475467;text-decoration:none}
+.nav a:hover{background:#f5f6f8}
+.nav a.on{background:var(--acc-soft);color:var(--acc);font-weight:700}
+.lang{margin-top:auto;padding:10px 6px 0;display:flex;flex-direction:column;gap:6px}
+.lang>span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);font-weight:600}
+.seg{display:inline-flex;gap:3px;background:#eef0f3;border-radius:8px;padding:3px}
+.seg button{min-height:34px;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:700;flex:1}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.seg2{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg2 button{border:0;border-radius:0;min-height:40px}
+.seg2 button.on{background:var(--acc);color:#fff}
+.seg2 select{border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;padding:0 6px;font-weight:600}
+main{flex:1;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px}
+.crumb{font-size:13px;color:var(--mute)}
+.ptitle{font-size:26px;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.pad{padding:18px}
+.view{display:none;flex-direction:column;gap:18px}.view.show{display:flex}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.box{display:flex;flex-direction:column;gap:10px}
+.box h2{font-size:16px;display:flex;align-items:center;gap:8px}
+.box h2 svg{color:var(--acc)}
+.drop{border:2px dashed var(--line2);border-radius:8px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--field);font-size:13px;color:var(--mute)}
+.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.filebtn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;font-weight:600;cursor:pointer;background:#fff;font-size:14px;color:var(--ink)}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.filebtn:focus-within{outline:3px solid var(--red)}
+.filebtn:focus-within{outline:3px solid #9cc3f0}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.head h2{font-size:20px;font-weight:800}
+.head h2{font-size:18px}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
-.t th,.t td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;font-weight:400}
-.t thead th{font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
-.t tbody th{font-weight:700}
+.t th,.t td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;font-weight:400}
+.t thead th{font-size:12px;color:var(--mute);font-weight:600;background:var(--field);white-space:nowrap}
+.t tbody th{font-weight:600}
+.t tbody tr:last-child>*{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.t input.ins{width:120px;text-align:right;padding:5px 6px;font-weight:700}
-.t select{max-width:260px;padding:5px;font-size:13px}
-.it{display:grid;grid-template-columns:minmax(0,1fr) 56px 34px;gap:4px;margin-bottom:4px}.it input{padding:5px 6px;font-size:13px;width:100%}
-.st{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap;display:inline-block}
-.st.g{background:#e8f5ec;color:#14632b}.st.y{background:#fff1cc;color:#6b4b00}.st.r{background:#fde3e7;color:#9a0019}.st.n{background:#ececec;color:#333}
+.t input.ins{width:118px;text-align:right;padding:6px 8px;font-weight:700}
+.t select{max-width:260px;padding:6px;font-size:13px}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.st.g{background:var(--okb);color:var(--ok)}.st.y{background:var(--yb);color:var(--y)}.st.r{background:var(--rb);color:var(--r)}.st.n{background:#eef0f3;color:#475467}
 .sub{font-size:12px;color:var(--mute);font-weight:400}
-.paper{display:flex;gap:8px;flex-wrap:wrap}
-.sum{display:flex;flex-wrap:wrap;gap:24px;padding:14px 16px;background:var(--soft);font-size:15px}
-.sum b{font-size:22px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:16px}
-details summary{cursor:pointer;font-weight:700;min-height:32px}
-#pages{display:flex;flex-direction:column;align-items:center;gap:14px;overflow-x:auto}
-.page{background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,Helvetica,sans-serif;flex:none}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 56px 32px;gap:4px;margin-bottom:4px}.it input{padding:6px 8px;font-size:13px;width:100%}
+.stat{padding:20px;display:flex;flex-direction:column;gap:14px}
+.stat .top{display:flex;align-items:center;gap:14px}
+.stat .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat .lbl2{font-size:13px;font-weight:700;color:var(--mute)}
+.stat .big{font-size:32px;font-weight:800;line-height:1.1}
+.srow{display:flex;justify-content:space-between;align-items:center;background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:13px}
+.srow span{color:var(--mute);font-weight:600}.srow b{font-variant-numeric:tabular-nums}
+.go{padding:22px;display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink)}
+.go .ic{width:52px;height:52px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.go b{font-size:24px;font-weight:800}
+.go .cta{margin-left:auto;background:var(--acc);color:#fff;padding:11px 16px;border-radius:8px;font-weight:600;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.kpi{padding:16px;display:flex;flex-direction:column;gap:2px}.kpi b{font-size:28px;font-weight:800}
+.field label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
+.field input{width:100%}
+.vh{position:absolute;left:-9999px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+#scale{width:100%;overflow:hidden;display:flex;justify-content:center;padding:4px 0}
+.page{background:#fff;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,Helvetica,sans-serif;flex:none}
 .lbl{border:.5mm solid #000;flex:1;display:flex;flex-direction:column;overflow:hidden}
 .lbl .top{display:flex;border-bottom:.35mm solid #000}
 .lbl .from{flex:1;padding:1.6mm 2mm;font-size:calc(var(--fs)*.82);line-height:1.3}
@@ -70,83 +101,142 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .lbl .tag{font-weight:700;font-size:calc(var(--fs)*.8)}
 .lbl .nm{font-size:calc(var(--fs)*1.45);font-weight:800;margin:.6mm 0 1mm;line-height:1.15}
 .lbl .tl{font-weight:800;font-size:calc(var(--fs)*1.12);margin-top:1.2mm}
+.lbl .isi{border-top:.3mm dashed #000;padding:1.2mm 2.2mm;font-size:calc(var(--fs)*.75)}
 .cut{height:0;border-top:.3mm dashed #000;flex:none}
-#scale{width:100%;display:flex;justify-content:center}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);margin:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:9;max-width:90vw}
+@media(max-width:900px){.app{flex-direction:column}.side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.brand{padding:4px 10px}.nav{display:flex;flex-wrap:wrap}.lang{margin:0 0 0 auto;padding:0;flex-direction:row;align-items:center}.three,.four{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px}}
+@media(max-width:600px){.two,.three,.four{grid-template-columns:minmax(0,1fr)}}
 @media print{
   body{background:#fff}
-  header,.main,.side>*:not(#pagewrap),#view-track{display:none!important}
-  #view-print{display:block!important}.split{display:block}.side{padding:0;border:0;background:#fff}
-  #pagewrap,#pages{display:block}#scale{display:block}#pages{zoom:1!important}
+  .side,main>*:not(#view-print),#view-print>*:not(.pgrid),.pgrid>*:not(.pside),.pside>*:not(#scale){display:none!important}
+  .app,main,#view-print,.pgrid,.pside{display:block!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+  #scale,#pages{display:block!important;overflow:visible;padding:0!important;margin:0!important}#pages{zoom:1!important}
+  html,body{height:auto!important}.app{min-height:0!important}#toast{display:none!important}
+  .page{break-inside:avoid}
   .page{box-shadow:none;margin:0;break-after:page}.page:last-child{break-after:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>SHIPLABEL</h1>
-  <nav aria-label="Menu">
-    <button type="button" id="tab-print" class="on">1. Print</button>
-    <button type="button" id="tab-track">2. Track</button>
+<div class="app">
+<aside class="side">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#206bc4"/><path d="M33 12H20a6 6 0 0 0 0 12h8a6 6 0 0 1 0 12H14" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SHIPLABEL</div>
+  <nav class="nav" aria-label="Menu">
+    <a href="#home" data-v="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav_home">Beranda</span></a>
+    <a href="#print" data-v="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span>Print</span></a>
+    <a href="#track" data-v="track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Track</span></a>
+    <a href="#settings" data-v="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-t="nav_settings">Pengaturan</span></a>
   </nav>
-</header>
+  <div class="lang"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Language</span>
+    <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="id">ID</button></div></div>
+</aside>
+<main>
 
-<section id="view-print" class="view show">
-<div class="split">
-  <div class="main">
-    <div class="two">
-      <div class="box">
-        <h2><label for="wa">Paste</label></h2>
-        <textarea id="wa" rows="9" placeholder="Paste chat alamat di sini" style="font-size:16px;line-height:1.5;min-height:220px;resize:vertical"></textarea>
-        <div class="head"><span id="wa-st" class="hint"></span><button type="button" class="sm" id="wa-clear">Kosongkan</button></div>
-      </div>
-      <div class="box">
-        <h2>Drop file TS / IO / SI</h2>
-        <div class="drop" id="drop-nota"><span class="hint">Drop file .xls / .xlsx di sini, atau</span><label class="filebtn"><input type="file" id="f-nota" accept=".xls,.xlsx,.csv" multiple><span>Browse</span></label></div>
-        <span id="nota-st" class="hint"></span>
-        <div id="rng" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px"><span style="font-weight:700">Tanggal nota</span><input type="date" id="d-from" aria-label="Dari tanggal" style="padding:5px;font-size:14px"><span>s/d</span><input type="date" id="d-to" aria-label="Sampai tanggal" style="padding:5px;font-size:14px"></div>
-      </div>
-    </div>
-    <div>
-      <div class="head" style="margin-bottom:6px"><h2>Preview</h2><span class="hint" id="pv-info"></span></div>
-      <div class="scroll"><table class="t" style="min-width:960px">
-        <thead><tr><th scope="col" style="width:5%">Cetak</th><th scope="col" style="width:20%">Nama KOL</th><th scope="col" style="width:20%">No nota (TS / IO / SI)</th><th scope="col" style="width:29%">Barang</th><th scope="col" style="width:12%" class="num">Asuransi</th><th scope="col" style="width:14%">Status</th></tr></thead>
-        <tbody id="pv"></tbody>
-      </table></div>
-    </div>
+<section id="view-home" class="view">
+  <h1 class="ptitle" data-t="nav_home">Beranda</h1>
+  <div class="head"><h2 id="h-title"></h2><span class="hint" id="h-date"></span></div>
+  <div class="three" id="h-stats"></div>
+  <div class="card pad box">
+    <div class="head"><h2><span data-t="pending">Kiriman pending</span> <span class="hint" id="p-count" style="font-weight:500"></span></h2><span class="hint" data-t="pending_sub">Belum dicetak, atau belum ada resi (7 hari terakhir)</span></div>
+    <div class="scroll"><table class="t" style="min-width:820px"><thead><tr><th scope="col" style="width:7%" data-t="c_type">Jenis</th><th scope="col" style="width:19%" data-t="c_nota">No nota</th><th scope="col" style="width:27%">KOL</th><th scope="col" style="width:12%" data-t="c_date">Tanggal</th><th scope="col" style="width:12%">Label</th><th scope="col" style="width:12%" data-t="c_resi">Resi</th><th scope="col" style="width:11%"><span class="vh" data-t="c_action">Aksi</span></th></tr></thead><tbody id="p-rows"></tbody></table></div>
+    <button type="button" id="p-more" class="sm" style="align-self:flex-start;display:none"></button>
   </div>
-  <aside class="side">
-    <div class="paper"><button type="button" id="p-a5">A5</button><button type="button" id="p-th">Thermal label</button></div>
-    <div id="pagewrap"><div id="scale"><div id="pages"></div></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" id="btn-print">Print</button><button type="button" id="btn-word">Download Word A5</button></div>
-    <p class="hint" id="print-info"></p>
-    <details><summary>Data pengirim</summary><textarea id="pengirim" rows="3" style="width:100%"></textarea></details>
-  </aside>
-</div>
+  <div class="two">
+    <a class="card go" href="#print"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg></span><b>Print</b><span class="cta"><span data-t="go_print">Mulai cetak</span> →</span></a>
+    <a class="card go" href="#track"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><b>Track</b><span class="cta"><span data-t="go_track">Update resi</span> →</span></a>
+  </div>
+</section>
+
+<section id="view-print" class="view">
+  <div><div class="crumb"><span data-t="nav_home">Beranda</span> / Print</div><h1 class="ptitle" data-t="print_title">Print label</h1></div>
+  <div class="pgrid" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">
+      <div class="two">
+        <div class="card pad box">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="1"/><path d="M9 4V2h6v2"/></svg><label for="wa">Paste</label></h2>
+          <textarea id="wa" rows="8" data-tp="paste_ph" placeholder="Paste chat alamat di sini" style="font-size:15px;line-height:1.5;min-height:180px;resize:vertical;background:var(--field)"></textarea>
+          <div class="head"><span id="wa-st" class="hint"></span><button type="button" class="sm" id="wa-clear" data-t="clear">Kosongkan</button></div>
+        </div>
+        <div class="card pad box">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><span data-t="drop_nota">Drop file TS / IO / SI</span></h2>
+          <div class="drop" id="drop-nota"><span data-t="drop_hint">Drop file .xls / .xlsx di sini, atau</span><label class="filebtn"><input type="file" id="f-nota" accept=".xls,.xlsx,.csv" multiple><span>Browse</span></label></div>
+          <span id="nota-st" class="hint"></span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
+            <label for="rng" style="font-weight:600" data-t="range">Tanggal nota</label>
+            <select id="rng" style="padding:6px 8px;font-size:14px">
+              <option value="today" data-t="r_today">Hari ini</option><option value="yesterday" data-t="r_yest">Kemarin</option><option value="7d" data-t="r_7d">7 hari terakhir</option><option value="30d" data-t="r_30d">30 hari terakhir</option><option value="month" data-t="r_month">Bulan ini</option><option value="lastmonth" data-t="r_lastmonth">Bulan kemarin</option><option value="custom" data-t="r_custom">Pilih tanggal sendiri</option>
+            </select>
+            <span id="rng-custom" style="display:none;gap:6px;align-items:center"><input type="date" id="d-from" aria-label="Dari" style="padding:5px;font-size:14px"><span>–</span><input type="date" id="d-to" aria-label="Sampai" style="padding:5px;font-size:14px"></span>
+            <span id="rng-text" class="hint"></span>
+          </div>
+        </div>
+      </div>
+      <div class="card pad">
+        <div class="head" style="margin-bottom:10px"><h2>Preview</h2><span class="hint" id="pv-info"></span></div>
+        <div class="scroll"><table class="t" style="min-width:780px">
+          <thead><tr><th scope="col" style="width:5%" data-t="c_print">Cetak</th><th scope="col" style="width:20%" data-t="c_kol">Nama KOL</th><th scope="col" style="width:21%" data-t="c_nota2">No nota (TS / IO / SI)</th><th scope="col" style="width:28%" data-t="c_item">Barang</th><th scope="col" style="width:13%" class="num" data-t="c_ins">Asuransi</th><th scope="col" style="width:13%">Status</th></tr></thead>
+          <tbody id="pv"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <aside class="card pad pside" style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="seg2" role="group" aria-label="Kertas"><button type="button" id="p-a5">A5</button><button type="button" id="p-th">Thermal label</button></div>
+        <div class="seg2" role="group" aria-label="Ukuran huruf"><button type="button" id="fs-dn" aria-label="A−" style="min-width:38px;font-size:13px">A−</button><select id="fs" aria-label="Ukuran huruf"></select><button type="button" id="fs-up" aria-label="A+" style="min-width:38px;font-size:16px">A+</button></div>
+      </div>
+      <div id="scale"><div id="pages"></div></div>
+      <button type="button" class="pri" id="btn-print" style="min-height:48px;font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span id="btn-print-t">Print</span></button>
+      <button type="button" id="btn-word" data-t="word">Download Word A5</button>
+      <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="hint" id="print-info"></span><a href="#settings" style="font-size:13px;font-weight:600;text-decoration:none" data-t="edit_label">Atur teks label</a></div>
+    </aside>
+  </div>
 </section>
 
 <section id="view-track" class="view">
-<div class="main" style="padding-bottom:40px">
-  <div class="head"><h2>Update resi</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><label class="hint" style="display:flex;gap:6px;align-items:center">Bulan <select id="month"></select></label><label class="hint" style="display:flex;gap:6px;align-items:center">Tampilkan <select id="range"><option value="7">7 hari terakhir</option><option value="all">Sebulan penuh</option></select></label></div></div>
-  <div class="two">
-    <div class="box" style="background:var(--soft)"><span class="sub" style="font-weight:700">NOTA DARI PRINT</span><h2 id="nota-sum">Belum ada nota</h2><span class="hint" id="nota-sum2">Upload file TS / IO / SI di menu Print.</span></div>
-    <div class="box">
-      <h2>Drop file resi JNE</h2>
-      <div class="drop" id="drop-resi"><span class="hint">Laporan Resi Riwayat .xlsx, atau</span><label class="filebtn"><input type="file" id="f-resi" accept=".xls,.xlsx" multiple><span>Browse</span></label></div>
-      <span id="resi-st" class="hint"></span>
-    </div>
+  <div class="head" style="align-items:flex-end"><div><div class="crumb"><span data-t="nav_home">Beranda</span> / Track</div><h1 class="ptitle" data-t="track_title">Update resi</h1></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><label class="hint" style="display:flex;gap:6px;align-items:center;font-weight:600"><span data-t="month">Bulan</span> <select id="month"></select></label><label class="hint" style="display:flex;gap:6px;align-items:center;font-weight:600"><span data-t="show">Tampilkan</span> <select id="range"><option value="7" data-t="r_7d">7 hari terakhir</option><option value="all" data-t="r_fullmonth">Sebulan penuh</option></select></label></div></div>
+  <div class="card pad box">
+    <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><span data-t="drop_resi">Drop file resi JNE</span></h2>
+    <div class="drop" id="drop-resi"><span data-t="drop_resi_hint">Laporan Resi Riwayat .xlsx, atau</span><label class="filebtn"><input type="file" id="f-resi" accept=".xls,.xlsx" multiple><span>Browse</span></label><span id="resi-st" style="margin-left:auto"></span></div>
   </div>
-  <div class="sum" id="sum"></div>
-  <div id="tables"></div>
-  <div class="bar">
-    <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px">Kirim ke REPORT KOL 2026</strong><span class="hint" id="send-info">Baris baru masuk ke tab bulannya. Nota yang sudah ada di sheet tidak ditambah dua kali, cuma resinya yang diisi.</span></div>
-    <button type="button" class="pri" id="btn-send">Kirim ke Google Sheet</button>
+  <div class="four" id="sum"></div>
+  <div id="tables" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="card pad" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px" data-t="send_title">Kirim ke REPORT KOL 2026</strong><span class="hint" id="send-info"></span></div>
+    <button type="button" class="pri" id="btn-send" style="min-height:48px;font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span data-t="send">Kirim ke Google Sheet</span></button>
   </div>
-  <details id="gs-det"><summary>Pengaturan Google Sheet</summary>
-    <p class="hint">Tempel alamat Web App dari Apps Script REPORT KOL. Alamat ini disimpan di browser ini saja.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="gs-url" style="flex:1 1 320px" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" id="gs-save">Simpan</button></div>
-  </details>
-  <p class="hint">Status tidak ikut disalin atau dikirim. Yang dipakai hanya kolom yang sama dengan REPORT KOL.</p>
-</div>
+  <p class="hint" data-t="send_note">Status tidak ikut disalin atau dikirim. Yang dipakai hanya kolom yang sama dengan REPORT KOL.</p>
 </section>
-<p id="status" role="status" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);margin:0;background:#111;color:#fff;padding:10px 16px;font-weight:700;display:none;z-index:9;max-width:90vw"></p>
+
+<section id="view-settings" class="view">
+  <div><div class="crumb"><span data-t="nav_home">Beranda</span> / <span data-t="nav_settings">Pengaturan</span></div><h1 class="ptitle" data-t="nav_settings">Pengaturan</h1></div>
+  <div style="display:flex;flex-direction:column;gap:16px;max-width:920px">
+    <section class="card pad box"><h2 data-t="s_label">Teks label</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:20px">
+        <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px">
+          <div class="field"><label for="s-nm" data-t="s_name">Nama pengirim</label><input id="s-nm"></div>
+          <div class="field"><label for="s-tl" data-t="s_phone">Telepon pengirim</label><input id="s-tl"></div>
+          <div class="field"><label for="s-fs" data-t="s_fs">Ukuran huruf awal</label><select id="s-fs" style="width:120px"></select></div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="s-items" style="width:18px;height:18px;accent-color:var(--acc)"><span data-t="s_items">Tulis nama barang di label</span></label>
+        </div>
+        <div style="flex:1 1 300px;background:var(--field);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px"><span class="hint" style="font-weight:600" data-t="s_sample">Contoh label</span><div id="s-sample" style="display:flex;justify-content:center;overflow:hidden"></div></div>
+      </div>
+    </section>
+    <section class="card pad box"><h2 data-t="s_paper">Kertas default</h2>
+      <div class="seg2" role="group" aria-label="Kertas default" style="align-self:flex-start"><button type="button" id="s-a5" data-t="s_a5">A5 · 3 alamat</button><button type="button" id="s-th" data-t="s_th">Thermal · 1 alamat</button></div>
+    </section>
+    <section class="card pad box"><h2>Google Sheet</h2>
+      <div class="field"><label for="gs-url" data-t="s_gs">Alamat Web App (…/exec)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gs-url" style="flex:1 1 320px;width:auto" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" id="gs-test" data-t="s_test">Tes koneksi</button><button type="button" class="pri" id="gs-save" data-t="save">Simpan</button></div></div>
+      <span id="gs-st" class="hint"></span>
+    </section>
+    <section class="card pad box"><h2 data-t="s_data">Data tersimpan</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="del-notes"></button><button type="button" id="del-resi"></button><button type="button" id="del-links"></button></div>
+      <span class="hint" data-t="s_data_note">Data hanya tersimpan di browser komputer ini.</span>
+    </section>
+  </div>
+</section>
+
+</main>
+</div>
+<p id="toast" role="status"></p>

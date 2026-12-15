@@ -1,0 +1,349 @@
+/* ---------- penyimpanan ---------- */
+let notes=ls.get('sl_notes',{});      // no -> {type,no,date,ref,remark,items:[{name,qty}]}
+let meta=ls.get('sl_meta',{});        // TS/IO/SI/RESI -> {file,at,n}
+let resi=ls.get('sl_resi',{});        // resi -> {nama,resi,harga,date}
+let manual=ls.get('sl_manual',{});    // no -> resi | '' (dilepas)
+let links=ls.get('sl_links',[]);      // riwayat cetak {nama,no,at}
+let insOv=ls.get('sl_ins',{});        // asuransi manual per baris
+let pick=ls.get('sl_pick',{});        // nama alamat -> no nota pilihan manual
+let itemsOv=ls.get('sl_items',{});    // barang yang diubah manual
+let skip=ls.get('sl_skip',{});        // baris yang tidak dicetak
+let opt=Object.assign({paper:'a5',lang:'id',fs:12,fsDef:12,preset:'7d',range:'7',showItems:false},ls.get('sl_opt',{}));
+if(opt.paperDef)opt.paper=opt.paperDef;
+const saveOpt=()=>ls.set('sl_opt',opt);
+let sender=ls.get('sl_sender',null);
+if(!sender){const old=String(ls.get('lrd_pengirim','PT. DENKA PRATAMA INDONESIA\nTelp : (021) 6250277/087861768258')).split('\n');sender={nm:old[0]||'',tl:(old[1]||'').replace(/^\s*telp\s*:?\s*/i,'')}}
+const pengirim=()=>sender.nm+(sender.tl?'\nTelp : '+sender.tl:'');
+
+/* ---------- bahasa ---------- */
+const TX={
+id:{nav_home:'Beranda',nav_settings:'Pengaturan',pending:'Kiriman pending',pending_sub:'Belum ada resi, 7 hari terakhir',more:'Tampilkan semua ({n})',less:'Tampilkan lebih sedikit',c_type:'Jenis',c_nota:'No nota',c_date:'Tanggal',c_resi:'Resi',c_action:'Aksi',go_print:'Mulai cetak',go_track:'Update resi',
+ print_title:'Print label',paste_ph:'Paste chat alamat di sini',clear:'Kosongkan',drop_nota:'Drop file TS / IO / SI',drop_hint:'Drop file .xls / .xlsx di sini, atau',range:'Tanggal nota',r_today:'Hari ini',r_yest:'Kemarin',r_7d:'7 hari terakhir',r_30d:'30 hari terakhir',r_month:'Bulan ini',r_lastmonth:'Bulan kemarin',r_custom:'Pilih tanggal sendiri',r_fullmonth:'Sebulan penuh',
+ c_print:'Cetak',c_kol:'Nama KOL',c_nota2:'No nota (TS / IO / SI)',c_item:'Barang',c_ins:'Asuransi',word:'Download Word A5',edit_label:'Atur teks label',
+ track_title:'Update resi',month:'Bulan',show:'Tampilkan',drop_resi:'Drop file resi JNE',drop_resi_hint:'Laporan Resi Riwayat .xlsx, atau',send_title:'Kirim ke REPORT KOL 2026',send:'Kirim ke Google Sheet',send_note:'Status tidak ikut disalin atau dikirim. Yang dipakai hanya kolom yang sama dengan REPORT KOL.',
+ s_label:'Teks label',s_name:'Nama pengirim',s_phone:'Telepon pengirim',s_fs:'Ukuran huruf awal',s_items:'Tulis nama barang di label',s_sample:'Contoh label',s_paper:'Kertas default',s_a5:'A5 · 3 alamat',s_th:'Thermal · 1 alamat',s_gs:'Alamat Web App (…/exec)',s_test:'Tes koneksi',save:'Simpan',s_data:'Data tersimpan',s_data_note:'Data hanya tersimpan di browser komputer ini.',
+ h_yest:'Kiriman kemarin',h_last:'Kiriman terakhir',with_resi:'Sudah ada resi',no_resi:'Belum ada resi',printed:'Label sudah dicetak',p_count:'{n} perlu ditindak',p_none:'Semua beres. Tidak ada kiriman pending.',p_empty:'Belum ada nota. Upload file TS / IO / SI di menu Print.',
+ lab_printed:'Sudah dicetak',lab_not:'Belum dicetak',resi_none:'Belum ada',act_print:'Cetak label',act_track:'Isi resi',
+ wa_of:'dari {b} alamat',in_range:'nota dalam rentang',pv_empty:'Paste alamat dan drop file TS / IO / SI untuk mulai.',st_ok:'Sesuai',st_maybe:'Perlu dicek',st_none:'Nota tidak ditemukan',st_free:'Tanpa nota',
+ pick:'Pilih nota…',none_opt:'Tanpa nota',printed_on:'sudah dicetak {d}',item_ph:'Ketik nama barang',add_item:'+ barang',no_price:'harga belum ada, isi asuransi manual',recalc:'Hitung ulang',
+ pv_info:'{n} label dicetak',pages_empty:'Label muncul di sini.',print_info:'{n} label · {p} lembar',print_btn:'Print {n} label',no_label:'Belum ada label untuk dicetak',in_frame:'Print tidak jalan di preview. Buka link SHIPLABEL langsung di Chrome.',printed_toast:'{n} label dicetak',
+ kpi_ok:'resi sesuai',kpi_check:'perlu dicek',kpi_none:'belum ada resi',kpi_free:'resi belum terpakai',t_io:'Tabel IO',t_ts:'Tabel TS (peminjaman)',t_si:'Tabel SI (faktur)',n_notes:'{n} nota',copy:'Salin manual',
+ col_date:'Tanggal',col_nota:'No nota',col_ref:'Reference no',col_resi:'No resi',col_eksp:'Ekspedisi',empty_type:'Belum ada nota {t} di rentang ini.',ig:'Sesuai via akun IG: {x}',similar:'Nama mirip: {x}',fill:'Isi manual',
+ sel_pick:'Pilih resi…',sel_change:'Ganti / lepas…',sel_remove:'Lepas resi',copied:'Tersalin. Tempel di REPORT KOL (Ctrl+V)',copy_fail:'Gagal menyalin',
+ conn:'● Terhubung ke Web App',notconn:'Belum terhubung. Atur alamat Web App di Pengaturan.',sending:'Mengirim…',sent:'Terkirim ke tab {s}: {a} baris baru, {u} resi diisi.',send_fail:'Gagal kirim: ',need_url:'Isi dulu alamat Web App (…/exec) di Pengaturan',sent_toast:'Terkirim ke REPORT KOL',last_send:'Terakhir kirim {d}: {a} baris baru, {u} resi diisi.',
+ del_notes:'Hapus nota tersimpan ({n})',del_resi:'Hapus resi tersimpan ({n})',del_links:'Hapus riwayat cetak ({n})',sure:'Yakin? Klik lagi',saved:'Tersimpan',test_ok:'✓ Terhubung ke REPORT KOL',test_fail:'Tidak bisa terhubung: ',testing:'Mengecek…',deleted:'Dihapus',
+ f_unknown:'{f}: format tidak dikenali',f_resi_moved:'{f}: file resi, dipindah ke Track ({n} resi)',f_nota_moved:'{f}: file {t}, disimpan sebagai nota',f_resi:'✓ {n} resi',f_nota:'✓ {t} · {n} nota',range_moved:'Rentang tanggal disesuaikan dengan isi file',
+ IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'lembar',th_paper:'thermal 150 × 100 mm'},
+en:{nav_home:'Home',nav_settings:'Settings',pending:'Pending shipments',pending_sub:'No tracking no. yet, last 7 days',more:'Show all ({n})',less:'Show less',c_type:'Type',c_nota:'Note no.',c_date:'Date',c_resi:'Tracking',c_action:'Action',go_print:'Start printing',go_track:'Update tracking',
+ print_title:'Print labels',paste_ph:'Paste the address chat here',clear:'Clear',drop_nota:'Drop TS / IO / SI files',drop_hint:'Drop .xls / .xlsx files here, or',range:'Note date',r_today:'Today',r_yest:'Yesterday',r_7d:'Last 7 days',r_30d:'Last 30 days',r_month:'This month',r_lastmonth:'Last month',r_custom:'Custom range',r_fullmonth:'Whole month',
+ c_print:'Print',c_kol:'KOL name',c_nota2:'Note no. (TS / IO / SI)',c_item:'Items',c_ins:'Insurance',word:'Download Word A5',edit_label:'Edit label text',
+ track_title:'Update tracking',month:'Month',show:'Show',drop_resi:'Drop JNE tracking file',drop_resi_hint:'Laporan Resi Riwayat .xlsx, or',send_title:'Send to REPORT KOL 2026',send:'Send to Google Sheet',send_note:'Status is not copied or sent. Only the columns that match REPORT KOL are used.',
+ s_label:'Label text',s_name:'Sender name',s_phone:'Sender phone',s_fs:'Default font size',s_items:'Print item names on the label',s_sample:'Sample label',s_paper:'Default paper',s_a5:'A5 · 3 addresses',s_th:'Thermal · 1 address',s_gs:'Web App address (…/exec)',s_test:'Test connection',save:'Save',s_data:'Saved data',s_data_note:'Data is stored in this computer\'s browser only.',
+ h_yest:"Yesterday's shipments",h_last:'Latest shipments',with_resi:'With tracking no.',no_resi:'No tracking no. yet',printed:'Labels printed',p_count:'{n} need action',p_none:'All clear. No pending shipments.',p_empty:'No notes yet. Upload TS / IO / SI files in Print.',
+ lab_printed:'Printed',lab_not:'Not printed',resi_none:'None yet',act_print:'Print label',act_track:'Add tracking',
+ wa_of:'of {b} addresses',in_range:'notes in range',pv_empty:'Paste addresses and drop TS / IO / SI files to start.',st_ok:'Matched',st_maybe:'Check this',st_none:'No note found',st_free:'No note',
+ pick:'Choose note…',none_opt:'No note',printed_on:'printed {d}',item_ph:'Type item name',add_item:'+ item',no_price:'no price yet, enter insurance manually',recalc:'Recalculate',
+ pv_info:'{n} labels to print',pages_empty:'Labels appear here.',print_info:'{n} labels · {p} sheets',print_btn:'Print {n} labels',no_label:'No labels to print',in_frame:'Printing does not work in the preview. Open the SHIPLABEL link directly in Chrome.',printed_toast:'{n} labels printed',
+ kpi_ok:'matched',kpi_check:'to check',kpi_none:'no tracking yet',kpi_free:'unused tracking nos.',t_io:'IO table',t_ts:'TS table (loans)',t_si:'SI table (invoices)',n_notes:'{n} notes',copy:'Copy',
+ col_date:'Date',col_nota:'Note no.',col_ref:'Reference no',col_resi:'Tracking no.',col_eksp:'Courier',empty_type:'No {t} notes in this range.',ig:'Matched via IG: {x}',similar:'Similar name: {x}',fill:'Fill manually',
+ sel_pick:'Choose tracking no.…',sel_change:'Change / remove…',sel_remove:'Remove tracking no.',copied:'Copied. Paste into REPORT KOL (Ctrl+V)',copy_fail:'Copy failed',
+ conn:'● Connected to Web App',notconn:'Not connected. Set the Web App address in Settings.',sending:'Sending…',sent:'Sent to tab {s}: {a} new rows, {u} tracking nos. filled.',send_fail:'Send failed: ',need_url:'Set the Web App address (…/exec) in Settings first',sent_toast:'Sent to REPORT KOL',last_send:'Last sent {d}: {a} new rows, {u} tracking nos. filled.',
+ del_notes:'Delete saved notes ({n})',del_resi:'Delete saved tracking nos. ({n})',del_links:'Delete print history ({n})',sure:'Sure? Click again',saved:'Saved',test_ok:'✓ Connected to REPORT KOL',test_fail:'Cannot connect: ',testing:'Checking…',deleted:'Deleted',
+ f_unknown:'{f}: unknown format',f_resi_moved:'{f}: tracking file, moved to Track ({n})',f_nota_moved:'{f}: {t} file, saved as notes',f_resi:'✓ {n} tracking nos.',f_nota:'✓ {t} · {n} notes',range_moved:'Date range adjusted to the files',
+ IO:'Inventory Out',TS:'Item Transfer',SI:'Sales Invoice',sheets:'sheets',th_paper:'thermal 150 × 100 mm'}};
+const t=(k,v)=>{let s=(TX[opt.lang]||TX.id)[k]??TX.id[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],DAY_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmtD=s=>{const d=pd(s);if(!d)return '';return opt.lang==='en'?`${pad(d.getDate())} ${MON_EN[d.getMonth()]} ${d.getFullYear()}`:fmtShort(s)};
+const fmtDay=s=>{const d=pd(s);if(!d)return '';return opt.lang==='en'?`${DAY_EN[d.getDay()]}, ${pad(d.getDate())} ${MON_EN[d.getMonth()]} ${d.getFullYear()}`:`${HARI[d.getDay()]}, ${fmtShort(s)}`};
+const monName=m=>{const [y,mm]=m.split('-');return `${(opt.lang==='en'?MONL_EN:BULAN)[mm-1]} ${y}`};
+function applyLang(){
+  document.documentElement.lang=opt.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=t(e.dataset.tp)});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===opt.lang));
+}
+
+/* ---------- umum ---------- */
+const today=()=>ymd(new Date());
+const allNotes=()=>Object.values(notes);
+const daysBefore=(s,k)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()-k);return ymd(d)};
+function latest(){let m='';for(const n of allNotes())if(n.date>m)m=n.date;return m}
+const printedMap=()=>new Map(links.map(l=>[l.no,l.at]));
+async function handleFiles(files,want){
+  const msgs=[];const dates=[];
+  for(const f of files){
+    try{
+      const res=parseFile(await readRows(f));
+      if(!res){msgs.push(t('f_unknown',{f:f.name}));continue}
+      if(res.type==='RESI'){addResi(res.rows,f.name);msgs.push(want==='nota'?t('f_resi_moved',{f:f.name,n:res.rows.length}):t('f_resi',{n:res.rows.length}));continue}
+      addNotes(res,f.name);msgs.push(want==='resi'?t('f_nota_moved',{f:f.name,t:res.type}):t('f_nota',{t:res.type,n:res.rows.length}));
+      const ds=res.rows.map(n=>n.date).filter(Boolean).sort();if(ds.length)dates.push(ds[ds.length-1]);
+    }catch(e){msgs.push(`${f.name}: ${e.message}`)}
+  }
+  if(dates.length){dates.sort();const [f,tt]=range();const inR=allNotes().filter(n=>n.date>=f&&n.date<=tt).length;
+    if(!inR){opt.preset='custom';opt.from=dates[0];opt.to=dates[dates.length-1];saveOpt();msgs.push(t('range_moved'))}}
+  render();toast(msgs.join(' · '));
+}
+
+/* ---------- PRINT ---------- */
+function range(){
+  const td=today(),d=new Date();const first=ymd(new Date(d.getFullYear(),d.getMonth(),1));
+  switch(opt.preset){
+    case 'today':return [td,td];
+    case 'yesterday':{const y=daysBefore(td,1);return [y,y]}
+    case '30d':return [daysBefore(td,29),td];
+    case 'month':return [first,td];
+    case 'lastmonth':{const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return [ymd(a),ymd(b)]}
+    case 'custom':return [opt.from||'0000-00-00',opt.to||'9999-99-99'];
+    default:return [daysBefore(td,6),td];
+  }
+}
+const inRange=n=>{const [f,tt]=range();return n.date>=f&&n.date<=tt};
+function buildPreview(){
+  const addr=parseWA($('#wa').value);
+  const printed=printedMap();
+  const pool=allNotes().filter(inRange);
+  const used=new Set();const rows=[];const pairs=[];
+  addr.forEach((a,i)=>{const pk=pick[a.nama];
+    if(pk==='__none')return;
+    if(pk&&notes[pk]){pairs.push({i,no:pk,v:3});return}
+    for(const n of pool){let v=bestSim(a.nama,n.remark).v;if(printed.has(n.no))v-=0.001;if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
+  pairs.sort((x,y)=>y.v-x.v);const got={};
+  for(const p of pairs){if(got[p.i]!=null||used.has(p.no))continue;got[p.i]=p;used.add(p.no)}
+  addr.forEach((a,i)=>{const p=got[i];const n=p?notes[p.no]:null;
+    const st=pick[a.nama]==='__none'?'free':!n?'none':(p.v>=SURE?'ok':'maybe');
+    rows.push({key:'a:'+a.nama,a,n,status:st})});
+  for(const r of rows){const k=r.key;
+    r.items=itemsOv[k]?itemsOv[k].map(x=>({...x})):(r.n?r.n.items.map(x=>({...x})):[]);
+    r.auto=r.items.reduce((s,it)=>s+price(it.name)*(Number(it.qty)||1),0);
+    r.ins=insOv[k]!=null?insOv[k]:r.auto;
+    r.print=skip[k]==null?r.status!=='none':!skip[k]}
+  const free=pool.filter(n=>!used.has(n.no)).sort((a,b)=>a.date===b.date?(a.no<b.no?1:-1):(a.date<b.date?1:-1)).slice(0,250);
+  return {rows,addr,free,printed};
+}
+let PV={rows:[],free:[],printed:new Map()};
+const ST={ok:['g','st_ok'],maybe:['y','st_maybe'],none:['r','st_none'],free:['n','st_free']};
+const optNote=(n,sel)=>`<option value="${esc(n.no)}"${sel?' selected':''}>${esc(n.no)} · ${esc(fmtD(n.date))} · ${esc(String(n.remark).replace(/^KOL\s*/i,'').slice(0,38))}</option>`;
+function renderPrint(){
+  PV=buildPreview();const {rows,addr}=PV;
+  const nA=rows.filter(r=>r.status==='ok').length;
+  $('#wa-st').innerHTML=addr.length?`<span class="ok">✓ ${nA}</span> <span class="hint">${esc(t('wa_of',{b:addr.length}))}</span>`:'';
+  const cnt={TS:0,IO:0,SI:0};for(const n of allNotes())if(inRange(n))cnt[n.type]++;
+  const m=['TS','IO','SI'].filter(x=>meta[x]);
+  $('#nota-st').innerHTML=m.length?`<span class="ok">✓ ${m.map(x=>x+' '+cnt[x]).join(' · ')}</span> <span class="hint">${esc(t('in_range'))}</span>`:'';
+  $('#rng').value=opt.preset;$('#rng-custom').style.display=opt.preset==='custom'?'inline-flex':'none';
+  const [f,tt]=range();$('#rng-text').textContent=opt.preset==='custom'?'':(f===tt?fmtD(f):`${fmtD(f)} – ${fmtD(tt)}`);
+  if(opt.preset==='custom'){$('#d-from').value=opt.from||'';$('#d-to').value=opt.to||''}
+  const tb=$('#pv');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="hint" style="padding:18px 10px">${esc(t('pv_empty'))}</td></tr>`}
+  else tb.innerHTML=rows.map((r,i)=>{const [c,k]=ST[r.status];
+    const notaCell=`<select data-i="${i}" class="pk" aria-label="${esc(t('c_nota'))} ${esc(r.a.nama)}" style="width:100%">${r.n?'':`<option value="">${esc(t('pick'))}</option>`}${r.n?optNote(r.n,true):''}<option value="__none"${r.status==='free'?' selected':''}>${esc(t('none_opt'))}</option>${PV.free.map(n=>optNote(n,false)).join('')}</select>${r.n?`<div class="sub">${esc(r.n.no)}${PV.printed.has(r.n.no)?' · '+esc(t('printed_on',{d:fmtD(PV.printed.get(r.n.no))})):''}</div>`:''}`;
+    if(!r.items.length)r.items.push({name:'',qty:1});
+    const barang=r.items.map((it,j)=>{const h=price(it.name);return `<div class="it"><input list="dl-barang" class="bi" data-i="${i}" data-j="${j}" value="${esc(it.name)}" aria-label="${esc(t('c_item'))}" placeholder="${esc(t('item_ph'))}"><input class="bq" type="number" min="1" data-i="${i}" data-j="${j}" value="${esc(it.qty||1)}" aria-label="Qty"><button type="button" class="sm bx" data-i="${i}" data-j="${j}" aria-label="×">×</button></div><div class="sub" style="margin:-2px 0 6px">${it.name?(h?'SRP Rp '+rp(h):`<span class="err">${esc(t('no_price'))}</span>`):''}</div>`}).join('')+`<button type="button" class="sm ba" data-i="${i}">${esc(t('add_item'))}</button>`;
+    return `<tr><td><input type="checkbox" data-i="${i}" class="ck" ${r.print?'checked':''} aria-label="${esc(t('c_print'))} ${esc(r.a.nama)}" style="width:18px;height:18px;accent-color:var(--acc)"></td>
+      <th scope="row">${esc(r.a.nama)}<div class="sub">${esc(r.a.alamat.slice(0,70))}${r.a.alamat.length>70?'…':''}</div></th>
+      <td>${notaCell}</td><td>${barang}</td>
+      <td class="num"><input class="ins" data-i="${i}" inputmode="numeric" value="${rp(r.ins)}" aria-label="${esc(t('c_ins'))}">${insOv[r.key]!=null?`<div><button type="button" class="sm rs-ins" data-i="${i}" style="margin-top:4px">${esc(t('recalc'))}</button></div>`:''}</td>
+      <td><span class="st ${c}">${esc(t(k))}</span></td></tr>`}).join('');
+  const nP=rows.filter(r=>r.print).length;
+  $('#pv-info').textContent=rows.length?t('pv_info',{n:nP}):'';
+  renderPages();
+}
+function paper(){return opt.paper==='th'?{W:150,H:100,per:1}:{W:148,H:210,per:3}}
+function labelHTML(r){
+  const isi=opt.showItems&&r.items&&r.items.some(x=>x.name)?`<div class="isi">Isi: ${r.items.filter(x=>x.name).map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')).join(', ')}</div>`:'';
+  return `<div class="lbl"><div class="top"><div class="from"><b>PENGIRIM :</b><br>${esc(pengirim()).replace(/\n/g,'<br>')}</div>
+  <div class="asr"><small>ASURANSI</small><b>${rp(r.ins)}</b></div></div>
+  <div class="to"><div class="tag">PENERIMA :</div><div class="nm">${esc(r.a.nama)}</div><div>${esc(r.a.alamat)}</div><div class="tl">Telp: ${esc(r.a.telp)}</div></div>${isi}</div>`;
+}
+const FS=[8,9,10,11,12,13,14,16,18,20,22,24];
+function pagesHTML(list,W,H,per,fsPt){
+  const fs=(fsPt*0.3528).toFixed(2);let out='';
+  for(let i=0;i<list.length;i+=per){const g=list.slice(i,i+per);
+    out+=`<div class="page" style="width:${W}mm;height:${H}mm;padding:4mm;gap:4mm;--fs:${fs}mm">${g.map(labelHTML).join(per>1?'<div class="cut"></div>':'')}${per>1&&g.length<per?'<div class="cut"></div><div style="flex:'+(per-g.length)+'"></div>':''}</div>`}
+  return out;
+}
+function renderPages(){
+  const {W,H,per}=paper();$('#pagesize').textContent=`@page{size:${W}mm ${H}mm;margin:0}`;
+  $('#p-a5').classList.toggle('on',opt.paper!=='th');$('#p-th').classList.toggle('on',opt.paper==='th');
+  $('#fs').innerHTML=FS.map(x=>`<option${x===opt.fs?' selected':''}>${x}</option>`).join('');
+  const list=PV.rows.filter(r=>r.print);const el=$('#pages');
+  $('#btn-print-t').textContent=list.length?t('print_btn',{n:list.length}):'Print';
+  if(!list.length){el.innerHTML=`<p class="hint" style="padding:30px 0">${esc(t('pages_empty'))}</p>`;el.style.zoom=1;$('#print-info').textContent='';return}
+  el.innerHTML=pagesHTML(list,W,H,per,opt.fs);
+  const box=$('#scale').clientWidth||340;el.style.zoom=Math.min(1,(box-16)/(W*3.7795));
+  $('#print-info').textContent=t('print_info',{n:list.length,p:Math.ceil(list.length/per)})+' '+(opt.paper==='th'?t('th_paper'):'A5');
+}
+$('#wa').value=ls.get('sl_wa','');
+$('#wa').addEventListener('input',()=>{ls.set('sl_wa',$('#wa').value);renderPrint()});
+$('#wa-clear').onclick=()=>{$('#wa').value='';ls.set('sl_wa','');insOv={};skip={};pick={};itemsOv={};ls.set('sl_ins',insOv);ls.set('sl_skip',skip);ls.set('sl_pick',pick);ls.set('sl_items',itemsOv);renderPrint()};
+const saveItems=r=>{itemsOv[r.key]=r.items.filter(x=>x.name||x.qty);ls.set('sl_items',itemsOv)};
+$('#pv').addEventListener('change',e=>{const el=e.target;const r=PV.rows[+el.dataset.i];if(!r)return;
+  if(el.classList.contains('ck')){skip[r.key]=!el.checked;ls.set('sl_skip',skip);renderPrint()}
+  if(el.classList.contains('pk')){if(el.value)pick[r.a.nama]=el.value;else delete pick[r.a.nama];delete itemsOv[r.key];delete insOv[r.key];delete skip[r.key];ls.set('sl_pick',pick);ls.set('sl_items',itemsOv);ls.set('sl_ins',insOv);ls.set('sl_skip',skip);renderPrint()}
+  if(el.classList.contains('bi')){r.items[+el.dataset.j].name=el.value.trim();saveItems(r);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
+  if(el.classList.contains('bq')){r.items[+el.dataset.j].qty=Math.max(1,num(el.value));saveItems(r);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
+  if(el.classList.contains('ins')){insOv[r.key]=num(el.value);ls.set('sl_ins',insOv);renderPrint()}});
+$('#pv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=PV.rows[+b.dataset.i];if(!r)return;
+  if(b.classList.contains('ba')){r.items.push({name:'',qty:1});itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);if(skip[r.key]==null){skip[r.key]=false;ls.set('sl_skip',skip)}renderPrint();const ins=document.querySelectorAll(`.bi[data-i="${b.dataset.i}"]`);ins[ins.length-1]?.focus()}
+  if(b.classList.contains('bx')){r.items.splice(+b.dataset.j,1);itemsOv[r.key]=r.items;ls.set('sl_items',itemsOv);delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}
+  if(b.classList.contains('rs-ins')){delete insOv[r.key];ls.set('sl_ins',insOv);renderPrint()}});
+$('#rng').addEventListener('change',e=>{opt.preset=e.target.value;if(opt.preset==='custom'&&!opt.from){const [f,tt]=[daysBefore(today(),6),today()];opt.from=f;opt.to=tt}saveOpt();renderPrint()});
+['d-from','d-to'].forEach(id=>$('#'+id).addEventListener('change',e=>{opt[id==='d-from'?'from':'to']=e.target.value;saveOpt();renderPrint()}));
+$('#p-a5').onclick=()=>{opt.paper='a5';saveOpt();renderPages()};
+$('#p-th').onclick=()=>{opt.paper='th';saveOpt();renderPages()};
+$('#fs').addEventListener('change',e=>{opt.fs=+e.target.value;saveOpt();renderPages()});
+$('#fs-dn').onclick=()=>{const i=FS.indexOf(opt.fs);opt.fs=FS[Math.max(0,(i<0?4:i)-1)];saveOpt();renderPages()};
+$('#fs-up').onclick=()=>{const i=FS.indexOf(opt.fs);opt.fs=FS[Math.min(FS.length-1,(i<0?4:i)+1)];saveOpt();renderPages()};
+const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+$('#btn-print').onclick=()=>{
+  const list=PV.rows.filter(r=>r.print);if(!list.length){toast(t('no_label'));return}
+  if(inFrame){toast(t('in_frame'));return}
+  $('#pages').style.zoom=1;window.print();renderPages();
+  const at=today();for(const r of list)if(r.n)links.push({nama:r.a.nama,no:r.n.no,at});
+  links=links.slice(-1000);ls.set('sl_links',links);toast(t('printed_toast',{n:list.length}));
+};
+$('#btn-word').onclick=()=>{
+  const list=PV.rows.filter(r=>r.print);if(!list.length){toast(t('no_label'));return}
+  const td='font-family:Calibri,Arial,sans-serif;font-size:10.5pt;vertical-align:top;color:#000;';
+  const body=list.map(r=>`<table style="border-collapse:collapse;width:12.8cm;margin:0 0 10pt 0;border:1px solid #000;page-break-inside:avoid" cellpadding="0" cellspacing="0"><tr><td style="${td}padding:4pt 6pt"><b>PENGIRIM :</b><br>${esc(pengirim()).replace(/\n/g,'<br>')}</td><td style="${td}width:3cm;padding:4pt 6pt;border-left:1px solid #000;border-bottom:1px solid #000">ASURANSI<br>${rp(r.ins)}</td></tr><tr><td colspan="2" style="${td}padding:0 6pt 6pt 6pt"><b>PENERIMA :</b><br>Nama : ${esc(r.a.nama)}<br>Alamat Pengiriman : ${esc(r.a.alamat)}<br>No Telpon : ${esc(r.a.telp)}</td></tr></table>`).join('');
+  const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page WordSection1{size:14.8cm 21.0cm;margin:1cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+doc],{type:'application/msword'}));a.download=`Label Resi ${today()}.doc`;a.click();
+};
+
+/* ---------- TRACK ---------- */
+let TR=null;
+function trackData(){
+  const mo=$('#month').value||'';const list=allNotes().filter(n=>n.date.startsWith(mo)).sort((a,b)=>a.date===b.date?(a.no<b.no?-1:1):(a.date<b.date?-1:1));
+  const {res,free}=assign(list);
+  const last=list.length?list[list.length-1].date:'';const from=opt.range==='all'?'':daysBefore(last,6);
+  const rows=list.filter(n=>!from||n.date>=from||res[n.no]).map(n=>{const m=res[n.no];let st;
+    if(m){if(m.why==='ig')st=['y',t('ig',{x:m.resi.nama})];else if(m.why==='manual'||m.v>=SURE)st=['g',t('st_ok')];else st=['y',t('similar',{x:m.resi.nama})]}
+    else st=/^KOL/i.test(n.remark)?['n',t('no_resi')]:['n',t('fill')];
+    return {n,resi:m?m.resi.resi:'',eksp:m?'JNE':'',st}});
+  return {mo,rows,free};
+}
+function renderTrack(){
+  const ms=months();const cur=$('#month').value;
+  $('#month').innerHTML=ms.map(m=>`<option value="${m}">${esc(monName(m))}</option>`).join('')||'<option value="">—</option>';
+  if(ms.includes(cur))$('#month').value=cur;
+  $('#range').value=opt.range||'7';
+  const nR=Object.keys(resi).length;$('#resi-st').innerHTML=nR?`<span class="ok">${esc(t('f_resi',{n:nR}))}</span>`:'';
+  TR=trackData();const {rows,free}=TR;
+  const c={g:0,y:0,n:0};rows.forEach(r=>c[r.st[0]]++);
+  const kpi=(n,k,col)=>`<div class="card kpi"><b style="color:${col}">${n}</b><span class="hint">${esc(t(k))}</span></div>`;
+  $('#sum').innerHTML=kpi(c.g,'kpi_ok','var(--ok)')+kpi(c.y,'kpi_check','var(--y)')+kpi(c.n,'kpi_none','var(--ink)')+kpi(free.length,'kpi_free','var(--ink)');
+  const sel=r=>`<select data-no="${esc(r.n.no)}" class="rs" aria-label="${esc(t('sel_pick'))}"><option value="">${esc(r.resi?t('sel_change'):t('sel_pick'))}</option>${r.resi?`<option value="-">${esc(t('sel_remove'))}</option>`:''}${free.map(f=>`<option value="${esc(f.resi)}">${esc(f.nama)} · ${esc(f.resi)}</option>`).join('')}</select>`;
+  const tbl=(type,title,withRef)=>{const rs=rows.filter(r=>r.n.type===type);
+    const head=[t('col_date'),t('col_nota'),...(withRef?[t('col_ref')]:[]),'Remark',t('col_resi'),t('col_eksp'),'Status'];
+    const w=withRef?[11,15,11,28,15,7,13]:[12,17,33,17,8,13];
+    const body=rs.map(r=>`<tr><td style="white-space:nowrap">${esc(fmtD(r.n.date))}</td><th scope="row">${esc(r.n.no)}</th>${withRef?`<td>${esc(r.n.ref)}</td>`:''}<td>${esc(r.n.remark)}</td><td style="font-variant-numeric:tabular-nums">${esc(r.resi)}${(r.st[0]!=='g'&&(free.length||r.resi))?'<div>'+sel(r)+'</div>':''}</td><td>${esc(r.eksp)}</td><td><span class="st ${r.st[0]}">${esc(r.st[1])}</span></td></tr>`).join('')||`<tr><td colspan="${head.length}" class="hint">${esc(t('empty_type',{t:type}))}</td></tr>`;
+    return `<div class="card pad box"><div class="head" style="align-items:center"><h2>${esc(title)} <span class="hint" style="font-weight:500">${esc(t('n_notes',{n:rs.length}))}</span></h2><button type="button" data-copy="${type}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>${esc(t('copy'))}</button></div>
+      <div class="scroll"><table class="t" style="min-width:900px"><thead><tr>${head.map((h,i)=>`<th scope="col" style="width:${w[i]}%">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`};
+  $('#tables').innerHTML=tbl('IO',t('t_io'),true)+tbl('TS',t('t_ts'),true)+tbl('SI',t('t_si'),false);
+  sendInfo();
+}
+function sendInfo(){const url=ls.get('sl_gs','');const last=ls.get('sl_lastsend',null);const el=$('#send-info');
+  if(!url){el.innerHTML=`<a href="#settings">${esc(t('notconn'))}</a>`;return}
+  el.innerHTML=`<span class="ok">${esc(t('conn'))}</span>${last?' · '+esc(t('last_send',{d:fmtD(last.at.slice(0,10))+' '+last.at.slice(11,16),a:last.added,u:last.updated})):''}`}
+function sheetRows(type){return TR.rows.filter(r=>r.n.type===type).map(r=>type==='SI'?[fmtLong(r.n.date),r.n.no,r.n.remark,r.resi,r.eksp]:[fmtLong(r.n.date),r.n.no,r.n.ref,r.n.remark,r.resi,r.eksp])}
+$('#tables').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  const tsv=sheetRows(b.dataset.copy).map(r=>r.map(v=>String(v).replace(/\t|\n/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);toast(t('copied'))}catch(err){toast(t('copy_fail'))}});
+$('#tables').addEventListener('change',e=>{const s=e.target.closest('.rs');if(!s||!s.value)return;manual[s.dataset.no]=s.value==='-'?'':s.value;ls.set('sl_manual',manual);renderTrack()});
+$('#month').addEventListener('change',renderTrack);
+$('#range').addEventListener('change',e=>{opt.range=e.target.value;saveOpt();renderTrack()});
+$('#btn-send').onclick=async()=>{
+  const url=ls.get('sl_gs','');if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){toast(t('need_url'));location.hash='#settings';return}
+  const mo=$('#month').value;if(!mo)return;const [y,mm]=mo.split('-');const id=String(Date.now());
+  const payload={id,sheet:BULAN[mm-1].toUpperCase(),year:y,IO:sheetRows('IO'),TS:sheetRows('TS'),SI:sheetRows('SI')};
+  const body=JSON.stringify(payload);const info=$('#send-info');const btn=$('#btn-send');
+  btn.disabled=true;info.textContent=t('sending');
+  try{
+    let j=null;
+    try{const r=await fetch(url,{method:'POST',body});j=await r.json();if(!j||typeof j.ok!=='boolean')j=null}catch(e){j=null}
+    if(!j){
+      await fetch(url,{method:'POST',mode:'no-cors',body}).catch(()=>{});
+      for(let k=0;k<6&&!j;k++){await sleep(1500);const s=await jsonp(url);if(s.last&&s.last.id===id)j=s.last}
+      if(!j)throw new Error(payload.sheet+'?');
+    }
+    if(!j.ok)throw new Error(j.error||'');
+    const d=new Date();ls.set('sl_lastsend',{at:`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`,added:j.added,updated:j.updated,sheet:j.sheet});
+    info.innerHTML=`<span class="ok">${esc(t('sent',{s:j.sheet,a:j.added,u:j.updated}))}</span>`;toast(t('sent_toast'));
+  }catch(err){info.textContent=t('send_fail')+err.message}
+  btn.disabled=false;
+};
+
+/* ---------- BERANDA ---------- */
+let showAllPend=false;
+const TYPEC={IO:['#206bc4','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'],TS:['#7c3aed','<path d="M7 7h13M16 3l4 4-4 4"/><path d="M17 17H4M8 13l-4 4 4 4"/>'],SI:['#ea7317','<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>']};
+function renderHome(){
+  const all=allNotes();const td=today(),yest=daysBefore(td,1);
+  let target=all.some(n=>n.date===yest)?yest:'';
+  if(!target){let m='';for(const n of all)if(n.date<td&&n.date>m)m=n.date;target=m||latest()}
+  $('#h-title').textContent=target===yest?t('h_yest'):t('h_last');$('#h-date').textContent=target?fmtDay(target):'';
+  const anchor=latest();const win=all.filter(n=>n.date>=daysBefore(anchor||td,30));
+  const {res}=assign(win);const printed=printedMap();
+  $('#h-stats').innerHTML=['IO','TS','SI'].map(ty=>{const ns=all.filter(n=>n.type===ty&&n.date===target);const wr=ns.filter(n=>res[n.no]).length;const pr=ns.filter(n=>printed.has(n.no)).length;const [col,path]=TYPEC[ty];
+    return `<div class="card stat"><div class="top"><span class="ic" style="background:${col}1a;color:${col}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></span><div><div class="lbl2">${ty} · ${esc(t(ty))}</div><div class="big">${ns.length}</div></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><div class="srow"><span>${esc(t('with_resi'))}</span><b style="color:var(--ok)">${wr}</b></div><div class="srow"><span>${esc(t('no_resi'))}</span><b style="color:${ns.length-wr?'var(--y)':'var(--ink)'}">${ns.length-wr}</b></div><div class="srow"><span>${esc(t('printed'))}</span><b>${pr}</b></div></div></div>`}).join('');
+  const from=daysBefore(anchor||td,6);
+  const pend=win.filter(n=>n.date>=from&&/KOL/i.test(n.remark)&&!res[n.no]).sort((a,b)=>a.date===b.date?(a.no<b.no?1:-1):(a.date<b.date?1:-1));
+  $('#p-count').textContent=pend.length?t('p_count',{n:pend.length}):'';
+  $('#p-more').style.display=pend.length>10?'':'none';$('#p-more').textContent=showAllPend?t('less'):t('more',{n:pend.length});
+  const pill=(txt,c)=>`<span class="st ${c}">${esc(txt)}</span>`;
+  $('#p-rows').innerHTML=!all.length?`<tr><td colspan="7" class="hint" style="padding:18px 10px">${esc(t('p_empty'))}</td></tr>`:!pend.length?`<tr><td colspan="7" class="hint" style="padding:18px 10px">${esc(t('p_none'))}</td></tr>`:
+    pend.slice(0,showAllPend?200:10).map(n=>{const pr=printed.has(n.no),r=res[n.no];const col=TYPEC[n.type][0];
+      return `<tr><td><b style="color:${col};font-size:12px">${n.type}</b></td><th scope="row" style="font-variant-numeric:tabular-nums">${esc(n.no)}</th><td>${esc(cands(n.remark).map(c=>c.s).join(' / ')||n.remark)}</td><td style="white-space:nowrap">${esc(fmtD(n.date))}</td><td>${pr?pill(t('lab_printed'),'g'):pill(t('lab_not'),'r')}</td><td>${r?`<span style="font-variant-numeric:tabular-nums;font-size:13px">${esc(r.resi.resi)}</span>`:pill(t('resi_none'),'y')}</td><td style="text-align:right"><a href="${!pr?'#print':'#track'}" style="font-weight:600;text-decoration:none;white-space:nowrap">${esc(!pr?t('act_print'):t('act_track'))} →</a></td></tr>`}).join('');
+}
+
+$('#p-more').onclick=()=>{showAllPend=!showAllPend;renderHome()};
+/* ---------- PENGATURAN ---------- */
+function renderSettings(){
+  $('#s-nm').value=sender.nm;$('#s-tl').value=sender.tl;
+  $('#s-fs').innerHTML=FS.map(x=>`<option${x===opt.fsDef?' selected':''}>${x}</option>`).join('');
+  $('#s-items').checked=!!opt.showItems;
+  const pd2=opt.paperDef||'a5';$('#s-a5').classList.toggle('on',pd2==='a5');$('#s-th').classList.toggle('on',pd2==='th');
+  $('#gs-url').value=ls.get('sl_gs','');const last=ls.get('sl_lastsend',null);
+  $('#gs-st').innerHTML=ls.get('sl_gs','')?`<span class="ok">${esc(t('conn'))}</span>${last?' · '+esc(t('last_send',{d:fmtD(last.at.slice(0,10))+' '+last.at.slice(11,16),a:last.added,u:last.updated})):''}`:'';
+  $('#del-notes').textContent=t('del_notes',{n:Object.keys(notes).length});$('#del-resi').textContent=t('del_resi',{n:Object.keys(resi).length});$('#del-links').textContent=t('del_links',{n:links.length});
+  sample();
+}
+function sample(){const r={a:{nama:'M. Rizki Al Mukarom',alamat:'Jalan Rasamala III, Utan Kayu Selatan, Matraman, Jakarta Timur 13120',telp:'0881080281766'},ins:7499000,items:[{name:'ROKID AI GLASSES NEO RV203',qty:1}]};
+  const el=$('#s-sample');el.innerHTML=pagesHTML([r],150,100,1,opt.fsDef);const pg=el.firstElementChild;const w=el.clientWidth||300;if(pg)pg.style.zoom=Math.min(1,(w-16)/(150*3.7795))}
+$('#s-nm').addEventListener('input',e=>{sender.nm=e.target.value;ls.set('sl_sender',sender);sample()});
+$('#s-tl').addEventListener('input',e=>{sender.tl=e.target.value;ls.set('sl_sender',sender);sample()});
+$('#s-fs').addEventListener('change',e=>{opt.fsDef=+e.target.value;opt.fs=opt.fsDef;saveOpt();sample()});
+$('#s-items').addEventListener('change',e=>{opt.showItems=e.target.checked;saveOpt();sample()});
+$('#s-a5').onclick=()=>{opt.paperDef='a5';opt.paper='a5';saveOpt();renderSettings()};
+$('#s-th').onclick=()=>{opt.paperDef='th';opt.paper='th';saveOpt();renderSettings()};
+$('#gs-save').onclick=()=>{ls.set('sl_gs',$('#gs-url').value.trim());toast(t('saved'));renderSettings()};
+$('#gs-test').onclick=async()=>{const url=$('#gs-url').value.trim();const st=$('#gs-st');if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){st.textContent=t('need_url');return}
+  st.textContent=t('testing');try{const r=await jsonp(url);st.innerHTML=r&&r.ok?`<span class="ok">${esc(t('test_ok'))}</span>`:esc(t('test_fail'))}catch(e){st.textContent=t('test_fail')+e.message}};
+function twoClick(id,fn){const b=$(id);b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t('sure');setTimeout(()=>{delete b.dataset.sure;renderSettings()},3000);return}delete b.dataset.sure;fn();toast(t('deleted'));render()}}
+twoClick('#del-notes',()=>{notes={};meta={};ls.set('sl_notes',notes);ls.set('sl_meta',meta)});
+twoClick('#del-resi',()=>{resi={};manual={};ls.set('sl_resi',resi);ls.set('sl_manual',manual)});
+twoClick('#del-links',()=>{links=[];ls.set('sl_links',links)});
+
+/* ---------- navigasi ---------- */
+let view='home';
+function render(){
+  applyLang();
+  ['home','print','track','settings'].forEach(v=>$('#view-'+v).classList.toggle('show',v===view));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  if(view==='home')renderHome();if(view==='print')renderPrint();if(view==='track')renderTrack();if(view==='settings')renderSettings();
+}
+function route(){const h=location.hash.replace('#','');view=['home','print','track','settings'].includes(h)?h:'home';render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{opt.lang=b.dataset.lang;saveOpt();render()});
+function wireDrop(el,input,want){
+  input.addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)handleFiles(f,want)});
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');const f=[...e.dataTransfer.files];if(f.length)handleFiles(f,want)});
+}
+wireDrop($('#drop-nota'),$('#f-nota'),'nota');wireDrop($('#drop-resi'),$('#f-resi'),'resi');
+window.addEventListener('resize',()=>{if(view==='print')renderPages();if(view==='settings')sample()});
+(()=>{const seen=new Set(),o=[];for(const x of PL.items){const k=x.n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push(x.n)}}for(const n of BUILTIN){const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push(n)}}const dl=document.createElement('datalist');dl.id='dl-barang';dl.innerHTML=o.map(n=>`<option value="${esc(n)}">`).join('');document.body.appendChild(dl)})();
+route();
+}
