@@ -157,15 +157,15 @@ function latest(){let m='';for(const n of allNotes())if(n.date>m)m=n.date;return
 const daysBefore=(s,k)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()-k);return ymd(d)};
 function buildPreview(){
   const addr=parseWA($('#wa').value);
-  const printed=new Set(links.map(l=>l.no));
-  const pool=allNotes().filter(n=>!printed.has(n.no)&&inRange(n));
+  const printed=new Map(links.map(l=>[l.no,l.at]));
+  const pool=allNotes().filter(inRange);
   const used=new Set();const rows=[];
   // pasangan terbaik dulu supaya satu nota tidak dipakai dua alamat
   const pairs=[];
   addr.forEach((a,i)=>{const pk=pick[a.nama];
     if(pk==='__none')return;
     if(pk&&notes[pk]){pairs.push({i,no:pk,v:3});return}
-    for(const n of pool){const v=bestSim(a.nama,n.remark).v;if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
+    for(const n of pool){let v=bestSim(a.nama,n.remark).v;if(printed.has(n.no))v-=0.001;if(v>=MAYBE)pairs.push({i,no:n.no,v})}});
   pairs.sort((x,y)=>y.v-x.v);const got={};
   for(const p of pairs){if(got[p.i]!=null||used.has(p.no))continue;got[p.i]=p;used.add(p.no)}
   addr.forEach((a,i)=>{const p=got[i];const n=p?notes[p.no]:null;
@@ -177,7 +177,7 @@ function buildPreview(){
     r.ins=insOv[k]!=null?insOv[k]:r.auto;
     r.print=!!r.a&&(skip[k]==null?r.status!=='none':!skip[k])}
   const free=pool.filter(n=>!used.has(n.no)).sort((a,b)=>a.date===b.date?(a.no<b.no?1:-1):(a.date<b.date?1:-1)).slice(0,250);
-  return {rows,addr,free};
+  return {rows,addr,free,printed};
 }
 let PV={rows:[]};
 const ST={ok:['g','Sesuai'],maybe:['y','Perlu dicek'],none:['r','Nota tidak ditemukan'],wait:['y','Menunggu alamat'],free:['n','Tanpa nota']};
@@ -196,7 +196,7 @@ function renderPrint(){
     const nm=r.a?esc(r.a.nama):esc(cands(r.n.remark).map(c=>c.s).join(' / ')||r.n.remark);
     let notaCell,barang;
     if(r.a){
-      notaCell=`<select data-i="${i}" class="pk" aria-label="Nota untuk ${esc(r.a.nama)}" style="width:100%">${r.n?'':'<option value="">Pilih nota…</option>'}${r.n?optNote(r.n,true):''}<option value="__none"${r.status==='free'?' selected':''}>Tanpa nota</option>${PV.free.map(n=>optNote(n,false)).join('')}</select>${r.n?`<div class="sub">${esc(r.n.no)}</div>`:''}`;
+      notaCell=`<select data-i="${i}" class="pk" aria-label="Nota untuk ${esc(r.a.nama)}" style="width:100%">${r.n?'':'<option value="">Pilih nota…</option>'}${r.n?optNote(r.n,true):''}<option value="__none"${r.status==='free'?' selected':''}>Tanpa nota</option>${PV.free.map(n=>optNote(n,false)).join('')}</select>${r.n?`<div class="sub">${esc(r.n.no)}${PV.printed.has(r.n.no)?' · sudah dicetak '+esc(fmtShort(PV.printed.get(r.n.no))):''}</div>`:''}`;
       if(!r.items.length)r.items.push({name:'',qty:1});
       barang=r.items.map((it,j)=>{const h=price(it.name);return `<div class="it"><input list="dl-barang" class="bi" data-i="${i}" data-j="${j}" value="${esc(it.name)}" aria-label="Nama barang" placeholder="Ketik nama barang"><input class="bq" type="number" min="1" data-i="${i}" data-j="${j}" value="${esc(it.qty||1)}" aria-label="Jumlah"><button type="button" class="sm bx" data-i="${i}" data-j="${j}" aria-label="Hapus barang">×</button></div><div class="sub" style="margin:-2px 0 6px">${it.name?(h?'SRP Rp '+rp(h):'<span class="err">harga belum ada, isi asuransi manual</span>'):''}</div>`}).join('')+`<button type="button" class="sm ba" data-i="${i}">+ barang</button>`;
     }else{
